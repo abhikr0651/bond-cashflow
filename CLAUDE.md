@@ -19,7 +19,7 @@ A web page for relationship managers (RMs). They enter an ISIN and a yield, and 
 
 The workflow tests, refreshes, checks the data, saves it, marks the scripts with the release (`?v=dev` becomes the commit) and publishes, twice a day. If a test or the check fails, nothing is published and the page keeps its last good data. As far as we know, GitHub emails the person who last changed the schedule in `publish.yml`, and switches a schedule off after 60 days without activity in the repository.
 
-It has not run on GitHub yet, so check on the first run that NSE answers GitHub's servers. If NSE blocks them, run `npm run refresh` and `npm run check` on an office computer each day and push `site/data`. Any internal web server can serve the `site` folder instead.
+NSE and NSDL both answered GitHub's servers on the first run, 23-Dec-2026. If one of them ever blocks GitHub, run `npm run refresh` and `npm run check` on an office computer each day and push `site/data`. Any internal web server can serve the `site` folder instead.
 
 ## Before RMs use it
 - Compare the clean price of at least five bonds with the desk's own deal prices.
