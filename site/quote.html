@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Bond quotation</title>
+<meta name="theme-color" content="#2E3192">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232E3192'/%3E%3Cpath d='M8 23V15M14 23V11M20 23V15M26 23V7' stroke='%23CF9C51' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=dev">
+<style>main.wrap{grid-template-columns:minmax(0,1fr);max-width:900px}</style>
+</head>
+<body class="noshare">
+<p id="boot" role="alert" hidden>This page did not load fully. Please reload.</p>
+<noscript><p style="padding:12px 24px;font-weight:600">This page needs JavaScript. Please switch it on and reload.</p></noscript>
+<header><div class="wrap"><div class="brand"><h1>Bond quotation</h1></div></div></header>
+<main class="wrap">
+  <section id="quote">
+    <p id="prompt" role="status">Opening the quotation...</p>
+    <p id="noprint">This quotation cannot be printed. Ask your relationship manager for a new one.</p>
+    <div id="card" hidden>
+      <div class="qhead"><div><h2 id="qName"></h2><p id="qSub"></p></div></div>
+      <p id="expired" class="expired" role="alert" hidden></p>
+      <dl id="details"></dl>
+    </div>
+    <div id="result" hidden>
+      <div class="price"><div class="big"><span id="bigLbl">Clean price per ₹100</span><strong id="bigVal"></strong><em id="bigSub"></em></div><dl id="deal"></dl></div>
+      <p class="confirmNote">Confirm this price with your relationship manager before paying. This page cannot prove who sent you the link.</p>
+      <div class="actions">
+        <button type="button" id="xls" class="pri" disabled>Download Excel</button><button type="button" id="copy" disabled>Copy table</button><button type="button" id="wa" disabled>Share quotation</button><button type="button" id="pdf" disabled>Print or save PDF</button>
+      </div>
+      <p id="toast" role="status"></p>
+      <h3 id="cfTitle">Cashflows</h3>
+      <div class="scroll"><table id="cf"><thead><tr><th>No.</th><th>Payment date</th><th class="opt">Due date</th><th class="opt r">Days</th><th class="r">Interest (₹)</th><th class="r">Principal (₹)</th><th class="r tot">Total (₹)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p id="notes"></p>
+    </div>
+  </section>
+</main>
+<dialog id="copyBox" aria-labelledby="cTitle"><h2 id="cTitle">Copy this text</h2><p>This browser blocked copying. Select the text and copy it.</p><textarea id="copyText" rows="12" readonly aria-label="Text to copy"></textarea><button type="button" id="cClose">Close</button></dialog>
+<footer class="wrap"><p id="disc"></p></footer>
+<script src="config.js?v=dev"></script>
+<script src="js/engine.js?v=dev"></script>
+<script src="js/readers.js?v=dev"></script>
+<script src="js/list.js?v=dev"></script>
+<script src="js/excel.js?v=dev"></script>
+<script src="js/view.js?v=dev"></script>
+<script src="js/quote.js?v=dev"></script>
+<script>addEventListener('load', function () { if (!window.bondReady) document.getElementById('boot').hidden = false; });</script>
+</body>
+</html>

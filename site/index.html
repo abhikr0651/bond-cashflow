@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Bond Cashflow Calculator</title>
+<script>if (/^#q=/.test(location.hash)) location.replace('quote.html' + location.hash); // client links open on their own page</script>
+<meta name="theme-color" content="#2E3192">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232E3192'/%3E%3Cpath d='M8 23V15M14 23V11M20 23V15M26 23V7' stroke='%23CF9C51' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=dev">
+<style>#irBox{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:10px 14px;margin-top:16px}#irBox summary{line-height:30px}.irIn{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px}.irIn .f{margin-top:6px!important}#irOut{margin-top:12px}#irOut dl{display:grid;grid-template-columns:1fr 1fr;gap:5px 32px;margin-top:10px}#irOut dl div{display:flex;justify-content:space-between;gap:12px;font-size:15px}#irOut dt{color:var(--mute)}#irOut dd{font-weight:600;text-align:right}#irOut p{margin-top:10px;font-size:15px;color:var(--mute);max-width:75ch}#irOut .err{color:var(--bad)}.irBig span{display:block;color:var(--mute);font-size:15px}.irBig strong{font-size:28px;line-height:1.2;color:var(--ok)}.irBig.loss strong{color:var(--bad)}#irBox .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#irBox small{font-size:14px;color:var(--mute)}
+@media(max-width:620px){#irOut dl{grid-template-columns:1fr}.irIn{grid-template-columns:1fr 1fr}}@media print{#irBox{display:none!important}}</style>
+</head>
+<body>
+<p id="boot" role="alert" hidden>This page did not load fully. Please reload.</p>
+<noscript><p style="padding:12px 24px;font-weight:600">This page needs JavaScript. Please switch it on and reload.</p></noscript>
+<header>
+  <div class="wrap">
+    <div class="brand"><h1>Bond Cashflow Calculator</h1></div>
+    <form id="ticket" autocomplete="off">
+      <div class="f isin"><div class="lab"><label for="isin">ISIN or bond name</label><button type="button" id="browse" class="link">Browse all bonds</button></div><input id="isin" maxlength="60" spellcheck="false" autocapitalize="characters" placeholder="INE202B07KA8 or Piramal" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-describedby="isinMsg"><ul id="sug" role="listbox" aria-label="Matching bonds" hidden></ul></div>
+      <div class="f"><label for="value" id="valueLbl">Expected yield (%)</label><input id="value" inputmode="decimal" placeholder="9.25"></div>
+      <label>Settlement date<input id="settle" type="date"></label>
+      <div class="f"><label for="qty" id="qtyLbl">Number of bonds</label><input id="qty" inputmode="numeric" value="10"></div>
+      <button type="submit" id="go">Get cashflow</button>
+    </form>
+    <div class="modes">
+      <label><input type="checkbox" id="priceMode"> I have the clean price, find the yield</label>
+      <label><input type="checkbox" id="amountMode"> Enter amount to invest instead of bonds</label>
+    </div>
+    <p id="isinMsg" role="status"></p>
+    <button type="button" id="again" hidden>Look up again</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="quote">
+    <p id="say" class="vh" role="status"></p>
+    <div id="empty"><h2>Enter an ISIN or bond name to start</h2><p>Terms are looked up in the desk-checked list, live on NSDL, then in the daily NSE and NSDL files. What none of them shows is left blank for you to fill from the IM.</p><p>Try <button type="button" class="link" data-try="INE202B07KA8">INE202B07KA8</button>, a bond already checked against its IM.</p></div>
+    <div id="card" hidden>
+      <div class="qhead"><div><h2 id="qName"></h2><p id="qSub"></p></div><p id="qBadge"></p></div>
+      <dl id="details"></dl>
+    </div>
+    <div id="rates" hidden><p id="ratesText"></p><div id="ratesPick"></div></div>
+    <p id="prompt" role="status" hidden></p>
+    <p id="noprint">This quotation has not been confirmed, so it cannot be printed.</p>
+    <div id="result" hidden>
+      <div class="price"><div class="big"><span id="bigLbl">Clean price per ₹100</span><strong id="bigVal"></strong><em id="bigSub"></em></div><dl id="deal"></dl></div>
+      <details id="irBox"><summary>Internal revenue (IR), for RM only</summary>
+        <div class="irIn"><div class="f"><label for="buyMode">You buy at a</label><select id="buyMode"><option value="yield">Yield (%)</option><option value="price">Clean price per ₹100</option></select></div><div class="f"><label for="buyVal" id="buyLbl">Your buy yield (%)</label><input id="buyVal" inputmode="decimal" placeholder="11.00"></div></div>
+        <div id="irOut" role="status"></div>
+        <p class="row"><button type="button" id="irCopy" hidden>Copy IR note</button><small>IR is left out of the Excel, copied table, shared text, PDF and client link.</small></p>
+      </details>
+      <ul id="warns"></ul>
+      <div id="confirmBox" hidden><p>Before sharing, check that each of these is true:</p><ul id="confirmList"></ul><label><input type="checkbox" id="confirm"> <span>I have checked all of these.</span></label></div>
+      <div class="actions">
+        <button type="button" id="xls" class="pri">Download Excel</button><button type="button" id="copy">Copy table</button><button type="button" id="wa">Share quotation</button><button type="button" id="pdf">Print or save PDF</button><button type="button" id="link">Copy client link</button>
+      </div>
+      <p id="linkNote"></p>
+      <p id="toast" role="status"></p>
+      <h3 id="cfTitle">Cashflows</h3>
+      <div class="scroll"><table id="cf"><thead><tr><th>No.</th><th>Payment date</th><th class="opt">Due date</th><th class="opt r">Days</th><th class="r">Interest (₹)</th><th class="r">Principal (₹)</th><th class="r tot">Total (₹)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p id="notes"></p>
+    </div>
+  </section>
+  <aside id="terms">
+    <h2>Bond terms</h2><p id="srcLine">Filled from the lookup. You can edit any field.</p>
+    <div class="grid" id="fields">
+      <div class="f wide"><label for="t_issuer">Issuer</label><input id="t_issuer"><small id="s_issuer"></small></div>
+      <div class="f"><label for="t_coupon">Coupon (% a year)</label><input id="t_coupon" inputmode="decimal"><small id="s_coupon"></small></div>
+      <div class="f"><label for="t_freq">Interest paid</label><select id="t_freq"><option value="">Select</option><option value="12">Monthly</option><option value="4">Quarterly</option><option value="2">Half-yearly</option><option value="1">Yearly</option><option value="0">At maturity (zero coupon or cumulative)</option></select><small id="s_freq"></small></div>
+      <div class="f"><label for="t_face">Face value per bond (₹)</label><input id="t_face" inputmode="decimal"><small id="s_face"></small></div>
+      <div class="f"><label for="t_maturity">Maturity date</label><input id="t_maturity" type="date"><small id="s_maturity"></small></div>
+      <div class="f"><label for="t_anchor">Any one interest date</label><input id="t_anchor" type="date"><small id="s_anchor"></small></div>
+      <div class="f"><label for="t_allot">Allotment date</label><input id="t_allot" type="date"><small id="s_allot"></small></div>
+      <div class="f wide" id="ratingBox"><label for="t_rating">Rating and agency, if you know it</label><input id="t_rating" maxlength="60" placeholder="AA/Stable, CRISIL"><small id="s_rating"></small></div>
+    </div>
+    <details id="imBox"><summary>Read terms from the IM</summary>
+      <p>Load the original information memorandum, or the private placement offer letter for an unlisted bond. Terms and the cashflow table are read on this device.</p>
+      <p class="row"><a id="findIm" target="_blank" rel="noopener" href="#">Search BSE and NSE archives for this ISIN</a></p>
+      <label class="drop" id="drop"><input type="file" id="imFile" accept="application/pdf"><span>Choose the IM PDF, or drop it here</span></label>
+      <div id="imOut" role="status"></div>
+      <div class="f" id="nsdlBox"><label for="nsdlText" hidden>NSDL text</label><textarea id="nsdlText" rows="2" hidden></textarea><small><a id="nsdlLink" target="_blank" rel="noopener" href="https://www.indiabondinfo.nsdl.com/">Open the NSDL page for this ISIN</a>. NSDL holds listed, unlisted and unrated bonds in demat form.</small><p id="nsdlOut" role="status"></p></div>
+      <div class="f"><label for="t_im">Cashflow table from the IM, per bond</label><textarea id="t_im" rows="4" placeholder="08-Oct-2027   8,620.00   0&#10;22-Nov-2029   1,062.74   1,00,000"></textarea><small id="s_im"></small><small>One payment per line, copied as it is from the IM. When filled, these exact amounts are used.</small></div>
+      <p id="matchOut"></p>
+    </details>
+    <details id="more"><summary>Day count, call date and other terms</summary><div class="grid">
+      <div class="f wide"><label for="t_conv">Day count</label><select id="t_conv"></select><small id="s_conv"></small></div>
+      <div class="f"><label for="basis">Yield type</label><select id="basis"><option value="annual">Annualised (XIRR)</option><option value="periodic">Nominal, at coupon frequency</option><option value="simple">Simple (T-bill, CP, CD)</option></select></div>
+      <div class="f wide"><label for="t_firstIP">First interest date, only if the first period is long or short</label><input id="t_firstIP" type="date"><small id="s_firstIP"></small></div>
+      <div class="f"><label for="t_recordDays">Record date, days before</label><input id="t_recordDays" inputmode="numeric" value="15"></div>
+      <div class="f"><label for="t_callDate">Call date</label><input id="t_callDate" type="date"></div>
+      <div class="f"><label for="t_callPrice">Call price per ₹100</label><input id="t_callPrice" inputmode="decimal" value="100"></div>
+      <label class="check wide"><input type="checkbox" id="toCall"> Price to the call date</label>
+      <div class="f"><label for="t_redemption">Redemption per ₹100</label><input id="t_redemption" inputmode="decimal" value="100"><small id="s_redemption"></small></div>
+      <div class="f"><label for="stamp">Stamp duty (%)</label><input id="stamp" inputmode="decimal" value="0.0001"></div>
+      <div class="f wide"><label for="t_amort">Part-redemptions</label><textarea id="t_amort" rows="2" placeholder="15-Mar-2028  25"></textarea><small>One per line: date and % of face value. The balance is paid at maturity.</small></div>
+      <div class="f wide"><label for="t_steps">Coupon changes</label><textarea id="t_steps" rows="2" placeholder="15-Mar-2028  9.75"></textarea><small>One per line: effective date and new coupon.</small></div>
+      <div class="f wide"><label for="rounding">Round interest to</label><select id="rounding"><option value="paise">Nearest paisa</option><option value="rupee">Nearest rupee</option></select></div>
+      <label class="check wide"><input type="checkbox" id="adjust" checked> Move payments off weekends and holidays</label>
+      <label class="check wide"><input type="checkbox" id="t_eom"> Interest is always paid on the month-end</label>
+      <label class="check wide"><input type="checkbox" id="t_stopOnPay"> IM stops interest on the payment date, if the last payment is made early</label>
+    </div></details>
+    <p class="row turn"><button type="button" id="saveTerms">Save terms on this device</button><button type="button" id="startAgain" class="link">Start again</button><button type="button" id="clearTerms" class="link">Delete saved terms</button></p>
+  </aside>
+</main>
+<dialog id="finder" aria-labelledby="fTitle">
+  <div class="fHead"><h2 id="fTitle">All bonds</h2><button type="button" id="fClose">Close</button></div>
+  <div class="fBar">
+    <div class="f grow"><label for="fq">Search name, ISIN, coupon, year or rating</label><input id="fq" type="search" placeholder="adani 2031"></div>
+    <div class="f"><label for="fk">Type</label><select id="fk"><option value="">All</option><option value="corp">Corporate</option><option value="gov">Government</option></select></div>
+    <div class="f"><label for="fw">Show</label><select id="fw"><option value="">All bonds</option><option value="new">New in 30 days</option><option value="listed">Listed</option><option value="unlisted">Unlisted</option><option value="unknown">Listing not confirmed</option><option value="unrated">Unrated</option></select></div>
+    <div class="f"><label for="fs">Matures in</label><select id="fs"><option value="">Any time</option><option value="1">Up to 1 year</option><option value="3">1 to 3 years</option><option value="5">3 to 5 years</option><option value="10">5 to 10 years</option><option value="99">Over 10 years</option></select></div>
+    <div class="f"><label for="fo">Sort by</label><select id="fo"><option value="maturity">Nearest maturity</option><option value="coupon">Highest coupon</option><option value="name">Name</option></select></div>
+  </div>
+  <p id="fCount" role="status"></p>
+  <div class="fList"><table><thead><tr><th>Bond</th><th class="r">Coupon</th><th>Maturity</th><th class="r opt">Years left</th><th class="opt">Interest paid</th><th class="r opt">Face value (₹)</th><th class="opt">Rating</th><th class="r opt">Last NSE price (₹)</th></tr></thead><tbody id="fRows"></tbody></table><p id="fNone" hidden>No bond matches. Try fewer words, or enter the ISIN and fill the terms from the IM.</p><button type="button" id="fMore">Show 50 more</button></div>
+</dialog>
+<dialog id="copyBox" aria-labelledby="cTitle"><h2 id="cTitle">Copy this text</h2><p>This browser blocked copying. Select the text and copy it.</p><textarea id="copyText" rows="12" readonly aria-label="Text to copy"></textarea><button type="button" id="cClose">Close</button></dialog>
+<footer class="wrap"><p id="fresh"></p><p id="disc"></p></footer>
+<script src="config.js?v=dev"></script>
+<script src="js/engine.js?v=dev"></script>
+<script src="js/readers.js?v=dev"></script>
+<script src="js/im.js?v=dev"></script>
+<script src="js/nsdl.js?v=dev"></script>
+<script src="js/list.js?v=dev"></script>
+<script src="js/excel.js?v=dev"></script>
+<script src="js/view.js?v=dev"></script>
+<script src="js/ir.js?v=dev"></script>
+<script src="js/app.js?v=dev"></script>
+<script>addEventListener('load', function () { if (!window.bondReady) document.getElementById('boot').hidden = false; });</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+name: Refresh and publish
+# 7:10 am and 7:10 pm IST every day, on every push to main, and by hand from the Actions tab.
+# When a run fails, GitHub emails the person who last changed the schedule below.
+on:
+  push: { branches: [main] }
+  schedule:
+    - cron: '40 1 * * *'
+    - cron: '40 13 * * *'
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: publish, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Test (nothing is published if a test fails)
+        run: npm test
+      - name: Refresh from NSE and NSDL
+        id: refresh
+        continue-on-error: true # a failed source keeps its old file; the next step decides whether the result is fit to publish
+        run: |
+          cp -R site/data "$RUNNER_TEMP/before"
+          npm run refresh
+      - name: Check the data (nothing is saved or published if this fails)
+        run: npm run check -- "$RUNNER_TEMP/before"
+      - name: Save the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || { git commit -m "Refresh bond data"; git pull --rebase; git push; }
+      - name: Mark the scripts with this release, so that no browser mixes old and new ones
+        run: |
+          sed -i "s/?v=dev/?v=$(git rev-parse --short HEAD)/g" site/index.html site/quote.html
+          ! grep -n "?v=dev" site/index.html site/quote.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - uses: actions/deploy-pages@v5
+        id: deploy
+      - name: Raise an alert when a source has failed for 3 days
+        if: steps.refresh.outcome == 'failure'
+        run: exit 1

@@ -1,0 +1,742 @@
+{
+ "note": "A small, fixed set of data files for the page tests. Made from public NSE and NSDL data of 23-Dec-2026. The daily refresh never touches it.",
+ "bonds": {
+  "asOf": "2026-12-23",
+  "bonds": {
+   "INE262H08026": {
+    "issuer": "Persistent Systems Limited",
+    "symbol": "895PSL29",
+    "series": "N0",
+    "coupon": 8.95,
+    "face": 100000,
+    "maturity": "2029-11-04",
+    "rating": "AA+/, AA+/ | CRISIL, ICRA",
+    "first": "2026-11-09"
+   },
+   "INE848E08540": {
+    "issuer": "NHPC Limited",
+    "symbol": "767NHPCL38",
+    "series": "N0",
+    "coupon": 7.67,
+    "face": 100000,
+    "maturity": "2038-05-29",
+    "rating": "AAA/STABLE, AAA/STABLE | IRRPL, CARE"
+   },
+   "INE896L07AO8": {
+    "issuer": "IndoStar Capital Finance Limited",
+    "symbol": "91ICFL29",
+    "series": "N0",
+    "coupon": 9.1,
+    "face": 100000,
+    "maturity": "2029-01-22",
+    "rating": "AA-/Stable | CARE"
+   },
+   "INE148I07YM4": {
+    "issuer": "Sammaan Capital Limited",
+    "symbol": "905SCL29",
+    "series": "N0",
+    "coupon": 9.05,
+    "face": 100000,
+    "maturity": "2029-09-11",
+    "rating": "AA+/Stable, AA+/Stable | ICRA, CRISIL"
+   },
+   "INE04Q907199": {
+    "issuer": "Dar Credit & Capital Limited",
+    "symbol": "1275DCC28",
+    "series": "N0",
+    "coupon": 12.75,
+    "face": 10000,
+    "maturity": "2028-11-29",
+    "rating": "BBB-/Stable | CARE",
+    "ltp": 7200
+   },
+   "INE148I07XY1": {
+    "issuer": "Sammaan Capital Limited",
+    "symbol": "995SCL2035",
+    "series": "NM",
+    "coupon": 9.95,
+    "face": 1000,
+    "maturity": "2035-08-01",
+    "rating": "AA/Stable, AA/Stable | CRISIL, ICRA",
+    "ltp": 998
+   },
+   "INE306N08342": {
+    "issuer": "Tata Capital Limited",
+    "symbol": "885TCAPS29",
+    "series": "NC",
+    "coupon": 8.85,
+    "face": 1000,
+    "maturity": "2029-08-26",
+    "rating": "AAA/Stable, AAA/Stable | CRISIL, CARE",
+    "ltp": 1033.1
+   },
+   "INE202B07KA8": {
+    "issuer": "Piramal Finance Limited",
+    "symbol": "862PFL29",
+    "series": "N0",
+    "coupon": 8.62,
+    "face": 100000,
+    "maturity": "2029-11-22",
+    "rating": "AA+/Stable | CRISIL"
+   },
+   "INE804IA7022": {
+    "issuer": "ECL Finance Limited",
+    "symbol": "1060ECL29",
+    "series": "NS",
+    "coupon": 10.6,
+    "face": 1000,
+    "maturity": "2029-01-04",
+    "rating": "AA/Stable/, AA/Stable/ | CRISIL, ICRA",
+    "ltp": 1005
+   },
+   "INE244L07184": {
+    "issuer": "Sammaan Finserve Limited",
+    "symbol": "92SFIL28",
+    "series": "ND",
+    "coupon": 9.2,
+    "face": 1000,
+    "maturity": "2028-09-25",
+    "rating": "AAA/STABLE/, AAA/STABLE/ | CRISIL, CARE",
+    "ltp": 992
+   },
+   "INE053F07900": {
+    "issuer": "Indian Railway Finance Corporation Limited",
+    "symbol": "764IRFC31",
+    "series": "NO",
+    "coupon": 7.64,
+    "face": 1000,
+    "maturity": "2031-03-22",
+    "rating": "AAA/stable/ | CRISIL",
+    "ltp": 1099
+   },
+   "INE020B08FJ3": {
+    "issuer": "REC Limited",
+    "symbol": "0RL34",
+    "series": "N0",
+    "coupon": 0,
+    "face": 100000,
+    "maturity": "2034-11-03",
+    "rating": "AAA/Stable, AAA/Stable, AAA/Stable, AAA/Stable | IRRPL, CARE, CRISIL, ICRA",
+    "ltp": 58025
+   },
+   "INE423A07591": {
+    "issuer": "Adani Enterprises Limited",
+    "symbol": "0AEL29",
+    "series": "NR",
+    "coupon": 0,
+    "face": 1000,
+    "maturity": "2029-12-15",
+    "rating": "AA/Stable, AA/Stable | CARE, ICRA",
+    "ltp": 1000,
+    "first": "2026-12-16"
+   },
+   "INE031A07840": {
+    "issuer": "Housing & Urban Development Corporation Limited",
+    "symbol": "82HUDCO27",
+    "series": "N2",
+    "coupon": 8.2,
+    "face": 1000,
+    "maturity": "2027-03-05",
+    "ltp": 1069
+   },
+   "INE020B07GH7": {
+    "issuer": "REC Limited",
+    "symbol": "812REC27",
+    "series": "NI",
+    "coupon": 8.12,
+    "face": 1000,
+    "maturity": "2027-03-27",
+    "ltp": 1043
+   },
+   "INE1C3207081": {
+    "issuer": "Telangana State Industrial Infrastructure Corporation Limited",
+    "symbol": "935TSIIC28",
+    "series": "N0",
+    "coupon": 9.35,
+    "face": 100000,
+    "maturity": "2028-12-29",
+    "rating": "AA/Stable, AA/Stable, AA/Stable, AA/Stable | IRRPL, IRRPL, IRRPL, IRRPL",
+    "ltp": 102225.75
+   },
+   "INE082G08038": {
+    "issuer": "MAITHON POWER LIMITED",
+    "symbol": "732MPL30",
+    "series": "N0",
+    "coupon": 7.32,
+    "face": 100000,
+    "maturity": "2030-11-19",
+    "rating": "AA+/Stable, AA+/Stable | CRISIL, CARE"
+   },
+   "INE0Z8Z07016": {
+    "issuer": "Capital Infra Trust",
+    "symbol": "775CIT38",
+    "series": "N0",
+    "coupon": 7.75,
+    "face": 79226,
+    "maturity": "2038-01-29"
+   },
+   "INE674K07150": {
+    "issuer": "Aditya Birla Capital Limited",
+    "symbol": "0ABCL31",
+    "series": "N0",
+    "coupon": 0,
+    "face": 100000,
+    "maturity": "2031-06-25",
+    "rating": "AAA/STABLE, AAA/STABLE | ICRA, CRISIL"
+   },
+   "IN0020190024": {
+    "issuer": "GOVERNMENT OF INDIA",
+    "symbol": "762GS2039",
+    "series": "GS",
+    "coupon": 7.62,
+    "face": 100,
+    "maturity": "2039-09-15"
+   }
+  }
+ },
+ "nsdl": {
+  "asOf": "2026-12-23",
+  "fields": [
+   "issuer",
+   "coupon",
+   "maturity",
+   "face",
+   "freq",
+   "allot",
+   "anchor",
+   "rating",
+   "rated",
+   "listed",
+   "def",
+   "variable",
+   "stepped",
+   "cvt",
+   "perpetual",
+   "chk",
+   "first",
+   "rates",
+   "cond"
+  ],
+  "rows": [
+   [
+    "INE020B07GH7",
+    "RURAL ELECTRIFICATION CORPORATION LIMITED",
+    0,
+    "2027-03-27",
+    1000,
+    1,
+    "2012-03-27",
+    0,
+    "India Ratings AAA/Stable, CARE AAA/Stable, CRISIL AAA/Stable, ICRA AAA/Stable",
+    true,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    [
+     8.12,
+     8.32
+    ],
+    "Cat I & II-8.12% Cat-III-8.32%"
+   ],
+   [
+    "INE020B08FJ3",
+    "REC LIMITED",
+    0,
+    "2034-11-03",
+    100000,
+    0,
+    "2024-10-03",
+    0,
+    "CRISIL AAA/Stable, India Ratings AAA/Stable, CARE AAA/Stable, ICRA AAA/Stable",
+    true
+   ],
+   [
+    "INE031A07840",
+    "HOUSING AND URBAN DEVELOPMENT CORPORATION LIMITED",
+    0,
+    "2027-03-05",
+    1000,
+    1,
+    "2012-03-07",
+    0,
+    "India Ratings AAA/Stable, CARE AAA/Stable",
+    true,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    [
+     8.2,
+     8.35
+    ],
+    "8.20%p.a.for Category I & II,8.35% p.a.for cat-III"
+   ],
+   [
+    "INE04Q907199",
+    "DAR CREDIT & CAPITAL LTD",
+    12.75,
+    "2028-11-29",
+    10000,
+    12,
+    "2026-05-29",
+    0,
+    "CARE BBB-/Stable",
+    true
+   ],
+   [
+    "INE053F07900",
+    "INDIAN RAILWAY FINANCE CORPORATION LIMITED",
+    7.64,
+    "2031-03-22",
+    1000,
+    1,
+    "2016-03-22",
+    0,
+    "CRISIL AAA/Stable, CARE AAA/Stable, ICRA AAA/Stable",
+    true
+   ],
+   [
+    "INE062A08504",
+    "STATE BANK OF INDIA",
+    7.75,
+    0,
+    10000000,
+    1,
+    "2026-07-30",
+    0,
+    "CRISIL AA+/Stable, CARE AA+/Stable",
+    true,
+    0,
+    0,
+    0,
+    0,
+    0,
+    true
+   ],
+   [
+    "INE07WA07CR5",
+    "MULAMOOTTIL FINANCIERS LTD",
+    10.25,
+    "2027-07-01",
+    1000,
+    "0",
+    "2024-07-01"
+   ],
+   [
+    "INE082G08038",
+    "MAITHON POWER LIMITED",
+    7.32,
+    "2030-11-19",
+    100000,
+    1,
+    "2025-11-19",
+    0,
+    "CRISIL AA+/Stable, CARE AA+/Stable",
+    true
+   ],
+   [
+    "INE0C0E07UD7",
+    "INDEL CORPORATION PRIVATE LIMITED",
+    13.4,
+    "2031-07-10",
+    1000,
+    "0",
+    "2026-01-10"
+   ],
+   [
+    "INE0C0E07UG0",
+    "INDEL CORPORATION PRIVATE LIMITED",
+    11.75,
+    "2031-01-03",
+    1000,
+    12,
+    "2026-01-03"
+   ],
+   [
+    "INE0GVQ08055",
+    "GMR LOGISTICS PARK PRIVATE LIMITED",
+    12.52,
+    "2042-07-20",
+    100,
+    1,
+    "2022-07-22"
+   ],
+   [
+    "INE0J7Q07256",
+    "DME DEVELOPMENT LIMITED",
+    7.23,
+    "2034-12-11",
+    100000,
+    2,
+    "2024-12-11",
+    0,
+    "CRISIL AAA/Stable, India Ratings AAA/Stable",
+    true
+   ],
+   [
+    "INE0LS007185",
+    "USHA FINANCIAL SERVICES LIMITED",
+    12,
+    "2029-09-11",
+    100000,
+    12,
+    "2025-09-12"
+   ],
+   [
+    "INE0QGP07257",
+    "RESILIENT FINANCE PRIVATE LIMITED",
+    11.1,
+    "2027-07-15",
+    500000,
+    4,
+    "2025-07-15",
+    0,
+    "India Ratings BBB+/Stable",
+    true
+   ],
+   [
+    "INE0Z8Z07016",
+    "CAPITAL INFRA TRUST",
+    0,
+    "2038-01-29",
+    100000,
+    2,
+    "2025-02-07",
+    0,
+    "CRISIL AAA/Stable",
+    true,
+    0,
+    0,
+    true
+   ],
+   [
+    "INE148I07XY1",
+    "SAMMAAN CAPITAL LIMITED",
+    9.95,
+    "2035-08-01",
+    1000,
+    1,
+    "2025-08-01",
+    0,
+    "ICRA AA+/Stable, CRISIL AA+/Stable",
+    true
+   ],
+   [
+    "INE148I07YM4",
+    "SAMMAAN CAPITAL LIMITED",
+    9.05,
+    "2029-09-11",
+    100000,
+    1,
+    "2026-09-11",
+    0,
+    "ICRA AA+/Stable, CRISIL AA+/Stable",
+    true
+   ],
+   [
+    "INE1C3207081",
+    "TELANGANA STATE INDUSTRIAL INFRASTRUCTURE CORPORATION LIMITED",
+    9.35,
+    "2028-12-29",
+    100000,
+    4,
+    "2024-12-06",
+    0,
+    "India Ratings AA(CE)/Stable, Acuite AA(CE)/Stable",
+    true
+   ],
+   [
+    "INE1RWF07061",
+    "RIVER MOBILITY PRIVATE LIMITED",
+    13.8,
+    "2029-03-01",
+    100000,
+    12,
+    "2026-08-04"
+   ],
+   [
+    "INE202B07JY0",
+    "PIRAMAL FINANCE LIMITED",
+    9.52,
+    "2028-12-19",
+    1000000,
+    12,
+    "2018-12-19",
+    0,
+    "CARE AA+/Stable",
+    true
+   ],
+   [
+    "INE202B07KA8",
+    "PIRAMAL FINANCE LIMITED",
+    8.62,
+    "2029-11-22",
+    100000,
+    1,
+    "2026-10-08",
+    0,
+    "CRISIL AA+/Stable",
+    true
+   ],
+   [
+    "INE244L07184",
+    "SAMMAAN FINSERVE LIMITED",
+    9.2,
+    "2028-09-25",
+    1000,
+    1,
+    "2018-09-25",
+    0,
+    "CARE AA+/Stable, ICRA AA+/Stable, CRISIL AA+/Stable",
+    true
+   ],
+   [
+    "INE262H08026",
+    "PERSISTENT SYSTEMS LIMITED",
+    8.95,
+    "2029-11-04",
+    100000,
+    1,
+    "2026-11-04",
+    0,
+    "ICRA AA+, CRISIL AA+",
+    true
+   ],
+   [
+    "INE306N08342",
+    "TATA CAPITAL LIMITED",
+    8.85,
+    "2029-08-26",
+    1000,
+    1,
+    "2019-08-26",
+    0,
+    "CRISIL AAA/Stable, CARE AAA/Stable",
+    true
+   ],
+   [
+    "INE371K08243",
+    "TATA REALTY AND INFRASTRUCTURE LIMITED",
+    8.15,
+    "2027-06-12",
+    100000,
+    1,
+    "2024-06-12",
+    0,
+    "ICRA AA+/Stable",
+    true,
+    0,
+    0,
+    true
+   ],
+   [
+    "INE423A07591",
+    "ADANI ENTERPRISES LIMITED",
+    0,
+    "2029-12-15",
+    1000,
+    0,
+    "2026-12-15",
+    0,
+    "CARE AA/Stable, ICRA AA/Stable",
+    true
+   ],
+   [
+    "INE514E08EJ2",
+    "EXPORT IMPORT BANK OF INDIA",
+    8.15,
+    "2030-01-21",
+    1000000,
+    1,
+    "2015-01-21",
+    0,
+    "CRISIL AAA/Stable, ICRA AAA/Stable",
+    true
+   ],
+   [
+    "INE674K07150",
+    "ADITYA BIRLA CAPITAL LIMITED",
+    0,
+    "2031-06-25",
+    100000,
+    0,
+    "2026-06-29",
+    0,
+    "CRISIL AAA/Stable, ICRA AAA/Stable",
+    true
+   ],
+   [
+    "INE746N07457",
+    "JHARKHAND ROAD PROJECTS IMPLEMENTATION CO.LTD",
+    9.5119,
+    "2029-01-20",
+    100000,
+    4,
+    "2017-05-05",
+    0,
+    "India Ratings D, CARE D (issuer not cooperating), CRISIL D (issuer not cooperating)",
+    true,
+    0,
+    true
+   ],
+   [
+    "INE756I08223",
+    "HDB FINANCIAL SERVICES LIMITED",
+    7.3,
+    "2031-08-13",
+    1000000,
+    1,
+    "2021-08-13",
+    0,
+    "CRISIL AAA/Stable",
+    true
+   ],
+   [
+    "INE764X08028",
+    "VENA ENERGY SOLAR RAVI INDIA POWER RESOURCES PRIVATE LIMITED",
+    17.05,
+    "2043-07-10",
+    10,
+    4,
+    "2016-07-21"
+   ],
+   [
+    "INE804IA7022",
+    "ECL FINANCE LIMITED",
+    10.6,
+    "2029-01-04",
+    1000,
+    1,
+    "2019-01-04",
+    0,
+    "CRISIL A+/Stable, ICRA A+/Positive",
+    true
+   ],
+   [
+    "INE848E08540",
+    "NHPC LIMITED",
+    7.67,
+    "2038-05-29",
+    100000,
+    1,
+    "2026-05-29",
+    0,
+    "India Ratings AAA/Stable, CARE AAA/Stable",
+    true
+   ],
+   [
+    "INE896L07AO8",
+    "INDOSTAR CAPITAL FINANCE LIMITED",
+    9.1,
+    "2029-01-22",
+    100000,
+    1,
+    "2026-01-22",
+    0,
+    "CARE AA-/Stable",
+    true
+   ]
+  ]
+ },
+ "defaults": {
+  "asOf": "2026-12-18",
+  "isins": [
+   "INE028U08057"
+  ],
+  "suspended": [
+   "INE202B07JY0"
+  ]
+ },
+ "locked": {
+  "asOf": "2026-12-23",
+  "never": [
+   "INE028U08057"
+  ],
+  "unlisted": []
+ },
+ "holidays": {
+  "asOf": "2026-12-23",
+  "dates": [
+   "2026-01-15",
+   "2026-01-26",
+   "2026-02-15",
+   "2026-02-19",
+   "2026-03-03",
+   "2026-03-19",
+   "2026-03-21",
+   "2026-03-26",
+   "2026-03-31",
+   "2026-04-01",
+   "2026-04-03",
+   "2026-04-14",
+   "2026-05-01",
+   "2026-05-28",
+   "2026-06-26",
+   "2026-08-15",
+   "2026-08-26",
+   "2026-09-14",
+   "2026-10-02",
+   "2026-10-20",
+   "2026-11-08",
+   "2026-11-10",
+   "2026-11-24",
+   "2026-12-25"
+  ]
+ },
+ "payouts": {},
+ "status": {
+  "sources": {}
+ },
+ "desk-terms": {
+  "INE202B07KA8": {
+   "issuer": "Piramal Finance Limited",
+   "face": 100000,
+   "coupon": 8.62,
+   "freq": 1,
+   "allot": "2026-10-08",
+   "anchor": "2027-10-08",
+   "maturity": "2029-11-22",
+   "conv": "CAL",
+   "recordDays": 15,
+   "checked": "2026-12-23",
+   "rating": "AA+/Stable | CRISIL",
+   "rated": true,
+   "listNote": "Proposed for listing on NSE and BSE in the KID; set \"listed\": true once listed",
+   "imRows": [
+    {
+     "date": "2027-10-08",
+     "pay": "2027-10-08",
+     "interest": 8620,
+     "principal": 0
+    },
+    {
+     "date": "2028-10-08",
+     "pay": "2028-10-09",
+     "interest": 8625.42,
+     "principal": 0
+    },
+    {
+     "date": "2029-10-08",
+     "pay": "2029-10-08",
+     "interest": 8614.58,
+     "principal": 0
+    },
+    {
+     "date": "2029-11-22",
+     "pay": "2029-11-22",
+     "interest": 1062.74,
+     "principal": 100000
+    }
+   ]
+  }
+ }
+}

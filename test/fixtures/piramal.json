@@ -1,0 +1,37 @@
+{
+ "issuer": "Piramal Finance Limited",
+ "face": 100000,
+ "coupon": 8.62,
+ "freq": 1,
+ "allot": "2026-10-08",
+ "anchor": "2027-10-08",
+ "maturity": "2029-11-22",
+ "conv": "CAL",
+ "recordDays": 15,
+ "imRows": [
+  {
+   "date": "2027-10-08",
+   "pay": "2027-10-08",
+   "interest": 8620,
+   "principal": 0
+  },
+  {
+   "date": "2028-10-08",
+   "pay": "2028-10-09",
+   "interest": 8625.42,
+   "principal": 0
+  },
+  {
+   "date": "2029-10-08",
+   "pay": "2029-10-08",
+   "interest": 8614.58,
+   "principal": 0
+  },
+  {
+   "date": "2029-11-22",
+   "pay": "2029-11-22",
+   "interest": 1062.74,
+   "principal": 100000
+  }
+ ]
+}
