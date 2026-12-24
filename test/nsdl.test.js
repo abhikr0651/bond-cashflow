@@ -57,13 +57,34 @@ test('floating, convertible and perpetual bonds never get a fixed schedule; a st
 });
 
 const answer = (s, j) => ({ ok: s === 200, status: s, json: async () => { if (j === undefined) throw new Error('not JSON'); return j; } });
-const site = o => async u => { const n = /bdsinfo\/([\w-]+)\?/.exec(u)[1], f = F.INE202B07KA8, d = { coupondetail: f.coupon, instruments: f.instrument, 'credit-ratings': f.rating, listings: f.listing, defaultdetail: null }; if (o[n]) return o[n](); return d[n] ? answer(200, d[n]) : answer(400, { message: 'No Record Found' }); };
+const site = o => async u => { const n = /bdsinfo\/([\w-]+)\?/.exec(u)[1], f = F.INE202B07KA8, d = { coupondetail: f.coupon, instruments: f.instrument, 'credit-ratings': f.rating, listings: f.listing, defaultdetail: null, redemptions: null }; if (o[n]) return o[n](); return d[n] ? answer(200, d[n]) : answer(400, { message: 'No Record Found' }); };
 test('live lookup: every question that was not answered is named; "no record found" is an answer', async () => {
-  const id = 'INE202B07KA8', down = () => { throw new Error('network'); }, all = f => site({ coupondetail: f, instruments: f, 'credit-ratings': f, listings: f, defaultdetail: f }), none = () => answer(400, { message: 'No Record Found' });
+  const id = 'INE202B07KA8', down = () => { throw new Error('network'); }, all = f => site({ coupondetail: f, instruments: f, 'credit-ratings': f, listings: f, defaultdetail: f, redemptions: f }), none = () => answer(400, { message: 'No Record Found' });
   let r = await V.lookup(id, HOL, site({})); assert.strictEqual(r.sources[0].name, 'NSDL'); assert.strictEqual(r.sources[0].fields.imRows.length, 4); assert.deepStrictEqual([r.problem, r.failed, r.checked], ['', [], true]);
-  for (const f of [down, () => answer(500), () => answer(200), () => answer(200, '<html>')]) { r = await V.lookup(id, HOL, all(f)); assert.deepStrictEqual([r.sources, r.failed.length], [[], 5]); assert.match(r.problem, /did not answer/); }
+  for (const f of [down, () => answer(500), () => answer(200), () => answer(200, '<html>')]) { r = await V.lookup(id, HOL, all(f)); assert.deepStrictEqual([r.sources, r.failed.length], [[], 6]); assert.match(r.problem, /did not answer/); }
   for (const n of V.CALLS) for (const f of [down, () => answer(400, { message: 'Bad request' }), () => answer(200, { message: 'busy' })]) { r = await V.lookup(id, HOL, site({ [n]: f })); assert.deepStrictEqual(r.failed, [n]); assert.match(r.problem, /only in part/); }
   r = await V.lookup(id, HOL, all(none)); assert.deepStrictEqual([r.sources, r.failed, r.problem], [[], [], '']); r = await V.lookup(id, HOL, site({ defaultdetail: () => answer(200, [{ x: 1 }]) })); assert.strictEqual(r.sources[0].fields.def, true); r = await V.lookup(id, HOL, site({ coupondetail: down, instruments: down, defaultdetail: () => answer(200, [{ x: 1 }]) })); assert.strictEqual(r.sources[0].fields.def, true);
   const other = copy(F.INE202B07KA8.coupon); other.coupensVo.cashFlowScheduleDetails.cashFlowSchedule.forEach(l => { l.isin = 'INE514E08EJ2'; }); r = await V.lookup(id, HOL, site({ coupondetail: () => answer(200, other) })); assert.ok(r.failed.length); assert.deepStrictEqual(r.sources, []);
   const slow = (u, o) => new Promise((ok, no) => o.signal.addEventListener('abort', () => no(new Error('timed out')))); r = await V.lookup(id, HOL, slow, 50); assert.match(r.problem, /did not answer/);
+});
+
+const opt = (call, put, allot) => V.options({ callOption: { specifiedDates: call }, putOption: { specifiedDates: put } }, allot), list = o => (o ? o.list.map(x => [x.kind, x.date, x.price]) : null);
+test('call and put dates are read from NSDL\'s words, and notice dates are not taken for option dates', () => {
+  assert.deepStrictEqual(list(opt('29/11/2027 or any allotment anniversary date thereafter;08/11/2027;21 days', null)), [['call', '2027-11-29', 100]]);
+  assert.deepStrictEqual(list(opt(null, 'June 01, 2027, September 01, 2027;May 15, 2027, August 15, 2027;05.00 PM;Put Option shall be exercised at 95 percent of the Face Value per Debenture')), [['put', '2027-06-01', 95], ['put', '2027-09-01', 95]]);
+  assert.deepStrictEqual(list(opt(null, '14/10/2027;23/09/2027;05.00 PM;Put Option shall be exercised at 95 00 percent of the Face Value')), [['put', '2027-10-14', 95]]);
+  assert.deepStrictEqual(list(opt('At the end of 5 years from the date of allotment i.e. on 28 th December 2028, 28 th December 2029', null, '2023-12-28')).map(x => x[1]), ['2028-12-28', '2029-12-28']);
+  assert.deepStrictEqual(list(opt('22nd April, 2027', '22nd April, 2027')), [['call', '2027-04-22', 100], ['put', '2027-04-22', 100]]); assert.strictEqual(opt('31/02/2028', null).list.length, 0);
+  let o = opt('At the end of 5 years from the deemed date of allotment', null, '2024-03-22'); assert.deepStrictEqual([o.list[0].date, o.list[0].worked], ['2029-03-22', true]);
+  o = opt(null, 'May 01, 2027;April 15, 2027;5 PM;Put Option shall be exercised at ninety five percent of the Face Value', null); assert.strictEqual(o.list[0].odd, true); // a price in words is not guessed
+  assert.deepStrictEqual(list(opt('On or at any time after the expiry of 3 years and 45 days', null, '2026-10-08')).map(x => x[1]), ['2029-11-22']); assert.deepStrictEqual(list(opt('after the expiry of 5 (FIVE) YEARS from the deemed date of allotment, with 15 days prior notice', null, '2024-01-10')).map(x => x[1]), ['2029-01-10']);
+  const F1 = copy(F.INE202B07KA8); F1.redemption = { callOption: { specifiedDates: 'On or at any time after the expiry of 3 years and 45 days' } }; let g = V.fields('INE202B07KA8', F1, HOL); g = g.fields || g; assert.strictEqual(g.optionText, undefined); assert.strictEqual(g.options, undefined); // that is its maturity date
+  for (const t of ['At the end of 13th month and at the end of 18th month from the deemed date of allotment', 'at the end of 6 months from the date of initial disbursement', '60 days prior to the Call Option Date', 'YES AT ANY TIME DURING THE TENURE', 'Date falling after 12 months from the Deemed Date of Allotment to be determined by the Issuer.', '2027/2028']) { o = opt(t, null, '2026-01-01'); assert.strictEqual(o.list.length, 0, t); assert.ok(o.text.includes(t.slice(0, 10)), t); }
+  for (const t of [null, '', '-', 'NA', 'N.A.', 'Nil', 'Not Applicable', 'NA;NA;NA;NA']) assert.strictEqual(opt(t, t), null, String(t));
+});
+test('NSDL\'s repayments are used only when they add up to the face value, whole or already reduced', () => {
+  const f = { coupon: 10, freq: 12, face: 10000, maturity: '2028-12-20' }, row = (date, principal) => ({ date, pay: date, interest: 10, principal }), R = (a, x) => V.repayments(a, Object.assign({}, f, x));
+  assert.deepStrictEqual(R([row('2027-06-20', 2500), row('2027-12-20', 2500), row('2028-12-20', 5000)]), { parts: [{ date: '2027-06-20', pct: 25 }, { date: '2027-12-20', pct: 25 }] });
+  assert.deepStrictEqual(R([row('2026-06-20', 2500), row('2027-12-20', 2500), row('2028-12-20', 5000)], { face: 7500 }), { parts: [{ date: '2027-12-20', pct: 33.333333 }], origFace: 10000, partsFrom: '2026-06-20' });
+  assert.strictEqual(R([row('2027-06-20', 2500), row('2028-12-20', 5000)]), null); assert.strictEqual(R([row('2027-06-20', 5000), row('2028-06-20', 5000)]), null, 'the last one is not at maturity'); assert.strictEqual(R([row('2028-12-20', 10000)]), null); assert.strictEqual(R(null), null);
 });

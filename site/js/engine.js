@@ -152,7 +152,8 @@
       allot: date(t.allot, 'Allotment date', 'allot'), maturity: date(t.maturity, 'Maturity date', 'maturity'), anchor: date(t.anchor, 'Interest date', 'anchor'), firstIP: date(t.firstIP, 'First interest date', 'firstIP'),
       eom: !!t.eom, stopOnPay: !!t.stopOnPay, conv: t.conv || (t.kind === 'gsec' ? 'T30' : 'SEBI'),
       redemption: blank(t.redemption) ? 100 : number(t.redemption, 'Redemption per 100', 1, 1000, 'redemption'),
-      callDate: date(t.callDate, 'Call date', 'callDate'), callPrice: blank(t.callPrice) ? 100 : number(t.callPrice, 'Call price', 50, 200, 'callPrice'),
+      callDate: date(t.callDate, 'Call date', 'callDate'), callPrice: blank(t.callPrice) ? 100 : number(t.callPrice, 'Call price', 50, 200, 'callPrice'), option: ['put', 'call/put'].indexOf(t.option) >= 0 ? t.option : 'call',
+      origFace: blank(t.origFace) ? null : number(t.origFace, 'Original face value', 1, 1e10, 'face'), // set when NSDL has already reduced the face value after part-repayments
       recordDays: blank(t.recordDays) ? 15 : Math.round(number(t.recordDays, 'Record date days', 0, 60, 'recordDays')), perpetual: !!t.perpetual,
       steps: (t.steps || []).map(function (s) { return { from: date(s.from, 'Coupon change date', 'steps'), rate: number(s.rate, 'New coupon', 0, 40, 'steps') }; }).sort(function (a, b) { return a.from - b.from; }),
       amort: [], imRows: [], records: {}
@@ -326,6 +327,13 @@
 
   function openingBalance(t, from) { return t.amort.reduce(function (b, x) { return x.date <= from ? b - x.pct / 100 : b; }, 1); }
 
+  // A cashflow table up to a call or put date. The last line takes the option price. When the option falls between two dates of the table, amounts are calculated instead.
+  function tableTo(t, end, price) {
+    var R = t.imRows.filter(function (x) { return x.date <= end; }), last = R[R.length - 1]; if (R.slice(0, -1).some(function (x) { return x.principal > 0; }) || (last && last.principal > 0 && last.date < end)) fail('This bond repays principal in parts, so it cannot be priced to a call or put date here.', 'callDate');
+    if (!last || last.date !== end || !last.interest) return [];
+    return R.slice(0, -1).concat({ date: end, pay: null, payP: null, interest: last.interest, principal: t.face * price / 100 });
+  }
+
   // Full cashflow list per bond, unrounded.
   function buildFlows(t, settle, end, endPrice, cal, adjust) {
     var out = [], bal = 1;
@@ -392,7 +400,10 @@
   function r(x, n) { var f = Math.pow(10, n), v = x * f, s = v < 0 ? -1 : 1; return s * Math.round(Math.abs(v) + 1e-7) / f; }
 
   // ---------- main ----------
-  /* deal: { settle, qty, mode:'yield'|'price', value, basis:'annual'|'periodic'|'simple', to:'maturity'|'call',
+  /* basis 'annual' is the market's own rule: compounded once a year, but simple interest when a bond that pays yearly has one payment left, due within
+     365 days, and is priced to maturity. Real NSE deals show it: see test/deals.test.js. 'compound' never switches to simple interest.
+     to 'call' prices to t.callDate, whether t.option says that it is a call or a put. */
+  /* deal: { settle, qty, mode:'yield'|'price', value, basis:'annual'|'compound'|'periodic'|'simple', to:'maturity'|'call',
              adjust:boolean, stampPct:number, rounding:'paise'|'rupee' } */
   function quote(terms, deal, holidays) {
     var cal = makeCalendar(holidays), t = normTerms(terms, cal), settle = parseDate(deal.settle), warn = [];
@@ -402,12 +413,12 @@
     if (qty > 1e9) fail('Quantity is too large.', 'qty');
     if (deal.value === '' || deal.value == null || !isFinite(+deal.value)) fail(deal.mode === 'price' ? 'Enter the clean price.' : 'Enter the expected yield.', 'value');
     var toCall = deal.to === 'call';
-    if (toCall && t.callDate == null) fail('Enter the call date to price to call.', 'callDate');
+    if (toCall && t.callDate == null) fail('Enter the call or put date to price to it.', 'callDate');
     var end = toCall ? t.callDate : t.maturity, endPrice = toCall ? t.callPrice : t.redemption;
-    if (settle >= end) fail(toCall ? 'Settlement is on or after the call date.' : 'This bond has matured by the settlement date.', 'settle');
+    if (settle >= end) fail(toCall ? 'Settlement is on or after the ' + t.option + ' date.' : 'This bond has matured by the settlement date.', 'settle');
     if (t.allot != null && settle < t.allot) fail('Settlement is before the allotment date.', 'settle');
     if (!cal.isWorking(settle)) warn.push('Settlement date ' + fmt(settle) + ' is not a working day.');
-    if (t.imRows.length && toCall) fail('Pricing to call is not available while the IM cashflow table is in use.', 'callDate');
+    if (t.imRows.length && toCall) t.imRows = tableTo(t, end, endPrice);
 
     var flows = buildFlows(t, settle, end, endPrice, cal, adjust);
     // Principal belongs to the holder on its own record date, and money already paid out cannot be bought.
@@ -438,8 +449,9 @@
     var w = null, m = t.freq || 1, street = t.kind === 'gsec' && deal.basis === 'periodic' && t.freq === 2 && !t.amort.length && t.conv === 'T30' && !t.steps.length;
     // SEBI (yield to price, in force from 18-Aug-2025): price uses the due dates, not the days on which money is paid.
     var cfs = rows.map(function (f) { return { a: f.interest + f.principal, t: (f.end - settle) / 365 }; });
-    var priceAt;
-    if (deal.basis === 'simple') {
+    var priceAt, basis = deal.basis;
+    if (basis === 'annual' && !toCall && t.kind === 'corp' && t.freq === 1 && rows.length === 1 && end - settle <= 365) basis = 'simple';
+    if (basis === 'simple') {
       if (rows.length !== 1) fail('Simple yield applies only when a single payment remains.', 'basis');
       priceAt = function (y) { return cfs[0].a / (1 + y * cfs[0].t); };
     } else if (street) {
@@ -479,15 +491,15 @@
     var ann = xirr(act, consideration), onPay = xirr(paid, consideration), mac = 0;
     act.forEach(function (c) { mac += c.t * c.a * Math.pow(1 + ann, -c.t); }); mac /= consideration;
     // the change in price for a change in the yield as it is quoted: nominal, simple or annualised
-    var modified = deal.basis === 'periodic' ? mac / (1 + y / m) : deal.basis === 'simple' ? mac / (1 + y * cfs[0].t) : mac / (1 + ann);
+    var modified = basis === 'periodic' ? mac / (1 + y / m) : basis === 'simple' ? mac / (1 + y * cfs[0].t) : mac / (1 + ann);
     var inflow = r(out.reduce(function (s, o) { return s + o.total; }, 0), 2);
     if (![clean, y, ann, onPay, modified, consideration, stamp, inflow, mac].concat(out.map(function (o) { return o.total; })).every(isFinite)) fail('This quote could not be worked out. Check the bond terms.', 'value');
     if (adjust && cal.lastYear && parts(rows[rows.length - 1].pay).y > cal.lastYear) warn.push('Holiday list is published up to ' + cal.lastYear + '. Later dates are adjusted only for weekends and fixed national holidays.');
 
     return {
-      terms: t, settle: settle, qty: qty, rows: out, yield: y, yieldBasis: deal.basis, annualYield: ann, payYield: onPay, // payYield: XIRR on the days on which money is paid
+      terms: t, settle: settle, qty: qty, rows: out, yield: y, yieldBasis: basis, lastYear: basis !== deal.basis, option: t.option, annualYield: ann, payYield: onPay, // payYield: XIRR on the days on which money is paid
       nominalYield: t.freq > 1 ? toNominal(ann, t.freq) : ann, clean: clean, accruedPer100: accrued / bal * 100, dirty: clean + accrued / bal * 100,
-      balancePerBond: bal, faceTotal: r(bal * qty, 2), principalAmt: principalAmt, accruedAmt: accruedAmt,
+      balancePerBond: bal, cleanOnFace: Math.abs(bal / (t.origFace || t.face) - 1) > 1e-6 ? r(clean * bal / (t.origFace || t.face), 4) : null, faceTotal: r(bal * qty, 2), principalAmt: principalAmt, accruedAmt: accruedAmt,
       accruedDays: cur && cur.start != null ? (t.conv === 'T30' ? (ex ? -d30e(settle, cur.end) : d30e(cur.start, settle)) : ex ? settle - cur.end : settle - cur.start) : 0, streetW: street ? w : null, adjusted: adjust, holidaysTo: cal.lastYear, accruedFrom: cur ? cur.start : null,
       consideration: consideration, stamp: stamp, stampPct: stampPct, rounding: deal.rounding || 'paise', payable: r(consideration + stamp, 2), inflow: inflow, gain: r(inflow - consideration, 2),
       macaulay: mac, modified: modified, exInterest: ex, recordDate: recordDate, nextDue: nextDue(flows, t, settle), nextIP: (rows.filter(function (f) { return f.interest > 0; })[0] || {}).end || null,

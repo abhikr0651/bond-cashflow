@@ -18,6 +18,9 @@
     f.cvtDoubt = D.cvt == null && L.cvtDoubt ? L.cvtDoubt : ''; f.cvt = !f.cvtDoubt && (L.nonCvt && D.cvt == null ? !!L.cvt : any('cvt')); f.perpetual = any('perpetual');
     f.instal = corp ? instalments(D, live, file, nse, e.parts, f) : ''; f.needRedemption = !!L.needRedemption && D.redemption == null;
     var r = D.coupon != null ? null : [live, file].filter(function (o) { return o && o.rates; })[0]; f.rates = r ? r.rates : null; f.cond = r ? r.cond : D.cond || ''; if (r) f.variable = false;
+    // Call and put dates: the desk's own, else NSDL's. optionText: NSDL shows an option, in these words. parts: NSDL's repayment dates, for a bond that repays in parts.
+    f.options = D.callDate ? [{ kind: D.option || 'call', date: D.callDate, price: D.callPrice == null ? 100 : +D.callPrice }] : L.options || []; f.optionText = D.callDate ? '' : L.optionText || '';
+    f.parts = f.instal && L.parts ? L.parts : null; f.origFace = f.parts && L.origFace ? L.origFace : null; f.origFor = L.face; f.premiumText = D.redemption == null ? L.premiumText || '' : '';
     return f;
   }
   // listed: true, false, or null when nothing proves it. tick: the RM may confirm it on the exchange's site. text: what a client may be told.

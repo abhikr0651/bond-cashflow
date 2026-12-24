@@ -39,7 +39,9 @@
       <div class="qhead"><div><h2 id="qName"></h2><p id="qSub"></p></div><p id="qBadge"></p></div>
       <dl id="details"></dl>
     </div>
-    <div id="rates" hidden><p id="ratesText"></p><div id="ratesPick"></div></div>
+    <div id="rates" class="ask" hidden><p id="ratesText"></p><div id="ratesPick" class="pick"></div></div>
+    <div id="early" class="ask" hidden><p id="earlyText"></p><div id="earlyPick" class="pick"></div></div>
+    <div id="last" class="ask" hidden><p>One yearly payment is left, due within a year. Large NSE deals mostly use simple interest here, and small retail deals mostly compound. Which one is your yield?</p><div id="lastPick" class="pick"></div></div>
     <p id="prompt" role="status" hidden></p>
     <p id="noprint">This quotation has not been confirmed, so it cannot be printed.</p>
     <div id="result" hidden>
@@ -82,14 +84,14 @@
       <div class="f"><label for="t_im">Cashflow table from the IM, per bond</label><textarea id="t_im" rows="4" placeholder="08-Oct-2027   8,620.00   0&#10;22-Nov-2029   1,062.74   1,00,000"></textarea><small id="s_im"></small><small>One payment per line, copied as it is from the IM. When filled, these exact amounts are used.</small></div>
       <p id="matchOut"></p>
     </details>
-    <details id="more"><summary>Day count, call date and other terms</summary><div class="grid">
+    <details id="more"><summary>Day count, call or put date and other terms</summary><div class="grid">
       <div class="f wide"><label for="t_conv">Day count</label><select id="t_conv"></select><small id="s_conv"></small></div>
-      <div class="f"><label for="basis">Yield type</label><select id="basis"><option value="annual">Annualised (XIRR)</option><option value="periodic">Nominal, at coupon frequency</option><option value="simple">Simple (T-bill, CP, CD)</option></select></div>
+      <div class="f"><label for="basis">Yield type</label><select id="basis"><option value="annual">Market rule: annualised, simple in the last year</option><option value="compound">Annualised, always compounded</option><option value="periodic">Nominal, at coupon frequency</option><option value="simple">Simple (T-bill, CP, CD)</option></select></div>
       <div class="f wide"><label for="t_firstIP">First interest date, only if the first period is long or short</label><input id="t_firstIP" type="date"><small id="s_firstIP"></small></div>
       <div class="f"><label for="t_recordDays">Record date, days before</label><input id="t_recordDays" inputmode="numeric" value="15"></div>
-      <div class="f"><label for="t_callDate">Call date</label><input id="t_callDate" type="date"></div>
-      <div class="f"><label for="t_callPrice">Call price per ₹100</label><input id="t_callPrice" inputmode="decimal" value="100"></div>
-      <label class="check wide"><input type="checkbox" id="toCall"> Price to the call date</label>
+      <div class="f"><label for="t_callDate">Call or put date</label><input id="t_callDate" type="date"></div>
+      <div class="f"><label for="t_callPrice">Call or put price per ₹100</label><input id="t_callPrice" inputmode="decimal" value="100"></div>
+      <label class="check wide"><input type="checkbox" id="toCall"> Price to the call or put date</label>
       <div class="f"><label for="t_redemption">Redemption per ₹100</label><input id="t_redemption" inputmode="decimal" value="100"><small id="s_redemption"></small></div>
       <div class="f"><label for="stamp">Stamp duty (%)</label><input id="stamp" inputmode="decimal" value="0.0001"></div>
       <div class="f wide"><label for="t_amort">Part-redemptions</label><textarea id="t_amort" rows="2" placeholder="15-Mar-2028  25"></textarea><small>One per line: date and % of face value. The balance is paid at maturity.</small></div>

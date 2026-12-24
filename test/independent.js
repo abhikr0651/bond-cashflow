@@ -2,7 +2,8 @@
 /* A second bond calculator, written only for the tests, straight from the rules. It must never import anything from site/js.
    SEBI NCS master circular of 15-Oct-2025, Chapter III: interest runs to the due date; only the payment moves (interest to the next
    working day, the last payment to the one before); a year with 29 February counts as 366 days for the whole of that interest year.
-   Yield to price: cashflows are discounted from their due dates. Interest is added up day by day here, which is slow but hard to get wrong. */
+   Yield to price: cashflows are discounted from their due dates, compounded once a year. Market practice, seen in NSE deals: a bond that pays
+   yearly and has one payment left, due within 365 days, is discounted at simple interest. Interest is added up day by day here, which is slow but hard to get wrong. */
 const DAY = 864e5, d = s => Date.parse(s + 'T00:00:00Z') / DAY, ymd = n => { const x = new Date(n * DAY); return [x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate()]; };
 const monthLength = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 const back = (n, months, day) => { const [y, m, dd] = ymd(n), t = new Date(Date.UTC(y, m - months, 1)), Y = t.getUTCFullYear(), M = t.getUTCMonth(); return Date.UTC(Y, M, Math.min(day || dd, monthLength(Y, M))) / DAY; };
@@ -25,7 +26,7 @@ function flows(b, hol) {
 }
 function quote(b, deal, holidays) {
   const hol = new Set(holidays.map(d)), s = d(deal.settle), all = flows(b, hol), cur = all.find(f => f.end > s), ex = b.recordDays > 0 && s > cur.end - b.recordDays, rows = all.filter(f => f.end > s && f.pay > s && !(ex && f === cur));
-  const dirty = rows.reduce((v, f) => v + (f.interest + f.principal) / Math.pow(1 + deal.y / 100, (f.end - s) / 365), 0), accrued = interest(b, yearLengths(b), cur.start, s) - (ex ? cur.interest : 0);
+  const simple = b.freq === 1 && rows.length === 1 && rows[0].end - s <= 365, dirty = rows.reduce((v, f) => v + (f.interest + f.principal) / (simple ? 1 + deal.y / 100 * (f.end - s) / 365 : Math.pow(1 + deal.y / 100, (f.end - s) / 365)), 0), accrued = interest(b, yearLengths(b), cur.start, s) - (ex ? cur.interest : 0);
   const cents = x => (x < 0 ? -1 : 1) * Math.round(Math.abs(x) * 100 + 1e-7) / 100, clean = Math.round((dirty - accrued) / b.face * 1e6) / 1e4, principal = cents(clean / 100 * b.face * deal.qty), acc = cents(accrued * deal.qty), consideration = cents(principal + acc);
   return { rows, clean, principal, accrued: acc, consideration, stamp: Math.floor(consideration * 1e-6 + 0.5) }; // 0.0001%, to the nearest rupee
 }

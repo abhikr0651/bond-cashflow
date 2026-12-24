@@ -2,7 +2,7 @@
 /* Runs the real page scripts, in the order in which the page loads them, against a small stand-in for the browser. The data files and NSDL's answers
    are the fixed copies in test/fixtures, and the clock stands at noon on 23-Dec-2026, so the daily refresh and the calendar cannot break these tests. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), SITE = path.join(__dirname, '../site'), ANSWERS = require('./fixtures/nsdl.json'), DATA = require('./fixtures/page.json');
-const KEY = { coupondetail: 'coupon', instruments: 'instrument', 'credit-ratings': 'rating', listings: 'listing', defaultdetail: 'defaulted' }, copy = x => JSON.parse(JSON.stringify(x)), tick = ms => new Promise(r => setTimeout(r, ms));
+const KEY = { coupondetail: 'coupon', instruments: 'instrument', 'credit-ratings': 'rating', listings: 'listing', defaultdetail: 'defaulted', redemptions: 'redemption' }, copy = x => JSON.parse(JSON.stringify(x)), tick = ms => new Promise(r => setTimeout(r, ms));
 const plain = s => String(s).replace(/<\/(dt|td|li|tr|div)>/g, ' | ').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(n)).replace(/(\s*\|\s*)+/g, ' | ').trim();
 
 // A one-page PDF with these lines of text, enough for the page's IM reader.

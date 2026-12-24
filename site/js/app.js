@@ -17,7 +17,7 @@
   // ---------- small helpers ----------
   function stop(text, field) { return Object.assign(new Error(text), { user: true, field: field }); }
   function msg(t) { $('isinMsg').textContent = t; }
-  function label(k) { return { coupon: 'Coupon', freq: 'Interest frequency', face: 'Face value', maturity: 'Maturity date', anchor: 'Interest date', allot: 'Allotment date', redemption: 'Redemption value', issuer: 'Issuer', conv: 'Day count', recordDays: 'Record date', rating: 'Rating', callDate: 'Call date', callPrice: 'Call price', firstIP: 'First interest date', eom: 'Month-end interest', stopOnPay: 'Last interest stops on the payment date', amort: 'Part-redemptions', steps: 'Coupon changes', im: 'IM cashflow table' }[k] || k; }
+  function label(k) { return { coupon: 'Coupon', freq: 'Interest frequency', face: 'Face value', maturity: 'Maturity date', anchor: 'Interest date', allot: 'Allotment date', redemption: 'Redemption value', issuer: 'Issuer', conv: 'Day count', recordDays: 'Record date', rating: 'Rating', callDate: 'Call or put date', callPrice: 'Call or put price', firstIP: 'First interest date', eom: 'Month-end interest', stopOnPay: 'Last interest stops on the payment date', amort: 'Part-redemptions', steps: 'Coupon changes', im: 'IM cashflow table' }[k] || k; }
   function show(k, v) { v = String(v); return /maturity|anchor|allot|Date|IP/.test(k) ? E.fmt(E.parseDate(v)) : k === 'freq' ? FREQ[v] : k === 'coupon' ? +v + '%' : k === 'face' ? '₹' + inr(v, 0) : v; }
   // An ISIN typed plainly, after "ISIN:", or with spaces. A bond name that happens to look like one is left as a name.
   function isin() { var v = $('isin').value.toUpperCase().replace(/^\s*ISIN\s*[:\-]?\s*/, '').trim(), t = v.replace(/\s/g, ''); return /^IN[A-Z0-9]{9}\d$/.test(t) && (v === t || E.isinValid(t)) ? t : ''; }
@@ -47,7 +47,7 @@
   }
   function liveOn() { return C.nsdlLive !== false && !!window.BondLive; }
   function live(id) { // resolves to { sources, problem, failed, checked }
-    if (E.kindOf(id) !== 'corp') return Promise.resolve({ sources: [], problem: '', failed: [], checked: false }); if (!liveOn()) return Promise.resolve({ sources: [], problem: '', failed: Object.keys(MUST).concat('listings'), checked: false });
+    if (E.kindOf(id) !== 'corp') return Promise.resolve({ sources: [], problem: '', failed: [], checked: false }); if (!liveOn()) return Promise.resolve({ sources: [], problem: '', failed: Object.keys(MUST).concat('listings', 'redemptions'), checked: false });
     return ready.then(function () { return window.BondLive.lookup(id, (data.holidays || {}).dates); });
   }
 
@@ -55,7 +55,7 @@
   function reset() { // wipes everything that belongs to one bond
     clearTimeout(timer); owner = ''; pdfIds = null; tbAsks = []; kept2 = null; src = {}; orig = {}; facts = {}; offers = {}; extra = {}; imNotes = []; asked = { failed: [], checked: false, records: [] }; refused = ''; confirmed = ''; q = null; S = null; rev = null;
     T.concat(['rating', 'callDate', 'firstIP', 'amort', 'steps', 'im']).forEach(function (k) { $('t_' + k).value = ''; }); ['buyVal', 'nsdlText', 'imFile'].forEach(function (k) { $(k).value = ''; });
-    $('t_redemption').value = $('t_callPrice').value = '100'; $('t_recordDays').value = '15'; $('t_conv').value = 'SEBI'; $('rounding').value = 'paise'; $('stamp').value = '0.0001'; $('basis').value = 'annual'; $('adjust').checked = true; $('toCall').checked = $('t_eom').checked = $('t_stopOnPay').checked = $('confirm').checked = false; $('again').hidden = $('rates').hidden = true; $('toCall').disabled = false; X.forEach(function (k) { orig[k] = { v: valueOf(k), src: null }; });
+    $('t_redemption').value = $('t_callPrice').value = '100'; $('t_recordDays').value = '15'; $('t_conv').value = 'SEBI'; $('rounding').value = 'paise'; $('stamp').value = '0.0001'; $('basis').value = 'annual'; $('adjust').checked = true; $('toCall').checked = $('t_eom').checked = $('t_stopOnPay').checked = $('confirm').checked = false; $('again').hidden = $('rates').hidden = $('early').hidden = $('last').hidden = true; $('toCall').disabled = false; X.forEach(function (k) { orig[k] = { v: valueOf(k), src: null }; });
     if ($('priceMode').checked) $('value').value = ''; $('imOut').innerHTML = ''; $('nsdlOut').textContent = $('matchOut').textContent = ''; tags();
   }
   // Order for each term: desk, saved on this device, live, NSE file, NSDL file, filings. Two official answers that differ are shown, never hidden.
@@ -86,19 +86,50 @@
           if (!weak && ['coupon', 'face', 'maturity', 'freq'].indexOf(k) >= 0) offer(k, v, l[0]);
         });
       });
+      var first = choices()[0]; if (first && (got.callDate == null || (src.callDate || {}).saved)) { got.callDate = first.date; got.callPrice = first.price; src.callDate = optionSource(first); }
+      if (facts.parts && got.amort == null && !got.imRows) { got.amort = facts.parts; src.amort = { text: 'NSDL\'s schedule, please check', cls: 'chk' }; }
       if (facts.perpetual && got.maturity && !got.callDate) { got.callDate = got.maturity; src.callDate = { text: 'Date in the file; check that it is the first call date', cls: 'chk' }; delete got.maturity; delete src.maturity; }
       if (!facts.perpetual && kind === 'corp' && got.maturity && got.freq !== 0 && got.anchor == null) { got.anchor = got.maturity; src.anchor = { text: 'Taken from maturity date, please check', cls: 'chk' }; }
       if (+got.coupon === 0 && got.freq == null) { got.freq = 0; src.freq = { text: 'Zero coupon in the file, please check', cls: 'chk' }; }
-      fill(got); $('toCall').checked = $('toCall').disabled = !!facts.perpetual; $('basis').value = kind === 'gsec' ? 'periodic' : kind === 'tbill' ? 'simple' : 'annual'; if (kind !== 'corp') $('stamp').value = '0';
+      fill(got); $('toCall').disabled = !!facts.perpetual; $('toCall').checked = !!facts.perpetual || !!(first && first.price === 100 && !first.odd); // real deals: options at par are mostly priced to the option date, the others to maturity $('basis').value = kind === 'gsec' ? 'periodic' : kind === 'tbill' ? 'simple' : 'annual'; if (kind !== 'corp') $('stamp').value = '0';
       var miss = ['coupon', 'freq', 'face'].concat(facts.perpetual ? [] : 'maturity').filter(function (k) { return got[k] == null; }).map(label), lost = data.lost.length ? ' Some data files could not be loaded, so this may be incomplete. Reload the page.' : '', words = [];
-      if (saved && saved.lapsed) words.push('The terms saved on this device on ' + saved.on + ' are over 30 days old, so they were not used.'); if (kept.length) words.push('Terms saved on this device were used. Check them before sharing.'); if (facts.perpetual) words.push('Perpetual bond: it is priced to its first call date.'); if (facts.variable) words.push('Floating rate: only the current coupon is known, so future interest will change.'); if (facts.instal) words.push('Its principal may be repaid in parts.');
+      if (saved && saved.lapsed) words.push('The terms saved on this device on ' + saved.on + ' are over 30 days old, so they were not used.'); if (kept.length) words.push('Terms saved on this device were used. Check them before sharing.'); if (facts.perpetual) words.push('Perpetual bond: it is priced to its first call date.'); if (facts.variable) words.push('Floating rate: only the current coupon is known, so future interest will change.'); if (facts.instal) words.push(facts.parts ? 'Its principal is repaid in parts. The dates come from NSDL\'s schedule, so compare them with the IM.' : 'Its principal may be repaid in parts.');
       if (!facts.found && kind === 'corp') msg((data.lost.length ? 'Not found.' : 'Not in the NSE or NSDL files yet. Open its NSDL page, or read the terms from the IM or offer letter.') + lost + x[1].problem); else msg((facts.found ? 'Found ' + (got.issuer || id) + '.' : 'This ' + B.typeName(id).toLowerCase() + ' is not in the files yet. Fill in its terms.') + (words.length ? ' ' + words.join(' ') : '') + lost + x[1].problem);
-      showRates(); if (miss.length || facts.instal || kept.indexOf('im') >= 0) $('imBox').open = true; if (facts.perpetual || kept.some(function (k) { return T.indexOf(k) < 0 && k !== 'im' && k !== 'rating'; })) $('more').open = true; if (miss.length && innerWidth < 1221) $('terms').scrollIntoView({ block: 'start' }); run(); return true;
+      showRates(); if (miss.length || (facts.instal && !facts.parts) || kept.indexOf('im') >= 0) $('imBox').open = true; if (facts.perpetual || (facts.parts && facts.parts.length) || kept.some(function (k) { return T.indexOf(k) < 0 && k !== 'im' && k !== 'rating'; })) $('more').open = true; if (miss.length && innerWidth < 1221) $('terms').scrollIntoView({ block: 'start' }); run(); return true;
   }
   // A coupon that depends on who holds the bond: every rate is shown, in NSDL's words, and the RM chooses.
   function showRates() {
     var R = facts.rates && facts.rates.length > 1 && !facts.desk ? facts.rates : null; $('rates').hidden = !R; if (!R) return; $('ratesText').textContent = 'The coupon depends on who holds the bond. NSDL says: "' + facts.cond + '". Which rate applies to this client?';
     $('ratesPick').innerHTML = R.map(function (r) { return '<button type="button" data-rate="' + (+r) + '">' + (+r) + '%</button>'; }).join(' ');
+  }
+  // ---------- early repayment: call and put options ----------
+  // Dealers quote some bonds to the option date and others to maturity, and the two prices can be several rupees apart. Both are shown, and the RM chooses.
+  function choices() { // the option dates still ahead on the settlement date. A call and a put on the same day are one choice.
+    var s = E.parseDate($('settle').value) || today(), o = []; (facts.options || []).forEach(function (x) {
+      if (E.parseDate(x.date) <= s) return; var e = o.filter(function (y) { return y.date === x.date && y.price === x.price; })[0]; if (!e) o.push(Object.assign({ option: x.kind }, x)); else if (e.option !== x.kind) e.option = 'call/put';
+    }); return o;
+  }
+  function optionSource(x) { return facts.desk && !facts.optionText ? { text: 'Desk-checked against IM', cls: 'good' } : x.worked ? { text: 'Worked out from NSDL\'s words, please check', cls: 'chk' } : { text: 'NSDL, live', cls: '' }; }
+  function undated() { return facts.optionText && !(facts.options || []).length ? facts.optionText : ''; }
+  function chosen() { var d = valueOf('callDate'); return choices().filter(function (x) { return x.date === d; })[0] || null; }
+  function early() { // for the client: the first dates on which the bond may be repaid early
+    var c = choices(), n = c.length; return n ? c.slice(0, 3).map(function (x) { return cap(x.option) + ' ' + E.fmt(E.parseDate(x.date)) + (x.price !== 100 ? ' at ₹' + x.price + ' per ₹100' : ''); }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' later' : '') : undated() ? 'Yes, see the offer document' : '';
+  }
+  function drawEarly(t) {
+    var c = choices(), un = undated(), on = !isPerp() && !busy && !refused && !!(c.length || un), h = (data.holidays || {}).dates; $('early').hidden = !on; if (!on) return;
+    var at = function (x) { try { var d = deal(); d.qty = 1; d.to = x ? 'call' : 'maturity'; var z = E.quote(x ? Object.assign({}, t, { callDate: x.date, callPrice: x.price, option: x.option }) : t, d, h); return d.mode === 'price' ? 'yield ' + pct(z.yield) : 'price ' + z.clean.toFixed(4); } catch (e) { return ''; } };
+    $('earlyText').textContent = un ? 'This bond can be repaid early, but NSDL gives no exact date. ' + un + '. If your yield is quoted to that date, enter it under "Day count, call or put date and other terms".' : 'This bond can be repaid before maturity. Which date is your yield quoted to?';
+    var button = function (key, name, x, sel) { var p = t ? at(x) : ''; return '<button type="button" data-opt="' + key + '" aria-pressed="' + sel + '">' + esc(name) + (p ? '<small>' + esc(p) + '</small>' : '') + '</button>'; }, now = $('toCall').checked ? valueOf('callDate') : '';
+    $('earlyPick').innerHTML = un ? '' : c.slice(0, 4).map(function (x, i) { return button(i, cap(x.option) + ', ' + E.fmt(E.parseDate(x.date)), x, now === x.date); }).join(' ') + ' ' + button('m', 'Maturity' + (valueOf('maturity') ? ', ' + E.fmt(E.parseDate(valueOf('maturity'))) : ''), null, !$('toCall').checked);
+  }
+  // The last year of a bond that pays yearly: simple interest or compounding. The engine starts with simple interest, as most large deals do.
+  function drawLast(t) {
+    var z = null, y = null; try { var d = deal(), h = (data.holidays || {}).dates; d.qty = 1; if (/^(annual|compound)$/.test(d.basis)) { z = E.quote(t, Object.assign({}, d, { basis: 'annual' }), h); y = z.lastYear ? E.quote(t, Object.assign({}, d, { basis: 'compound' }), h) : null; } } catch (e) { y = null; }
+    $('last').hidden = !y; if (!y) return; var by = $('basis').value, say = function (q) { return $('priceMode').checked ? 'yield ' + pct(q.yield) : 'price ' + q.clean.toFixed(4); };
+    $('lastPick').innerHTML = [['annual', 'Simple interest', z], ['compound', 'Compounded', y]].map(function (x) { return '<button type="button" data-basis="' + x[0] + '" aria-pressed="' + (by === x[0]) + '">' + x[1] + '<small>' + say(x[2]) + '</small></button>'; }).join(' ');
+  }
+  function chooseEnd(key) {
+    var x = key === 'm' ? null : choices()[+key]; $('toCall').checked = !!x; if (x) { $('t_callDate').value = x.date; $('t_callPrice').value = x.price; src.callDate = optionSource(x); delete src.callPrice; } confirmed = ''; tags(); run();
   }
   function offer(k, v, by) { var a = offers[k] || (offers[k] = []); if (!a.some(function (o) { return o.by === by && same(o.v, v); })) a.push({ v: v, by: by }); }
   function same(a, b) { var x = N.num(a), y = N.num(b); return String(a) === String(b) || (x != null && x === y); }
@@ -138,7 +169,8 @@
     if ($('t_im').value.trim()) {
       if (!o.allot) throw stop('Enter the allotment date, so that the IM cashflow table can be checked.', 'allot'); var P = E.parseDate, s = IM.pasted($('t_im').value, { allot: P(o.allot), maturity: P(o.maturity), face: +o.face, coupon: +o.coupon, freq: +o.freq, redemption: +o.redemption, anchor: P(o.anchor), firstIP: P(o.firstIP), holidays: (data.holidays || {}).dates, steps: o.steps.map(function (x) { return { from: P(x.from), rate: x.rate }; }) });
       if (s.problems.length) throw stop('IM cashflow table: ' + s.problems[0], 'im'); if (!s.rows.length) throw stop('No payments could be read from the IM cashflow table.', 'im'); o.imRows = s.rows; o.scale = s.scale; o.asks = tableAsks(s);
-    } else if (partly() && !o.amort.length) throw stop(partly() + ' The principal may be repaid in parts, so no price is shown until its schedule is known. Paste the cashflow table from the IM, or add the part-redemptions.', 'im');
+    } else if (partly() && !o.amort.length && !(facts.parts && !facts.parts.length)) throw stop(partly() + ' The principal may be repaid in parts, so no price is shown until its schedule is known. Paste the cashflow table from the IM, or add the part-redemptions.', 'im');
+    if (facts.origFace && +o.face === facts.origFor) o.origFace = facts.origFace; o.option = (chosen() || {}).option || 'call';
     if (facts.needRedemption && !o.imRows.length && !(+o.redemption > 100)) throw stop('This bond was issued at face value and pays no interest, so it must repay more than ₹100. Enter the redemption value from the IM.', 'redemption');
     return o;
   }
@@ -172,7 +204,13 @@
     var a = [], id = t.isin, corp = !id || E.kindOf(id) === 'corp', chk = Object.keys(src).filter(function (k) { return src[k].cls === 'chk' && !(k === 'rating' && facts.rated != null); }), g = { lock: lockOf(t), ask: a }, yes = function (x) { if (a.indexOf(x) < 0) a.push(x); }, whose = src.im && /^NSDL/.test(src.im.text) ? 'NSDL\'s' : 'the IM', D = function (d) { return E.fmt(d); };
     chk = chk.filter(function (k) { return ['rating', 'steps', 'amort', 'redemption'].indexOf(k) < 0 && !(k === 'coupon' && src[k].picked); }); if (chk.length) yes('These terms are right: ' + chk.map(function (k) { return label(k).replace(/^(?!IM)./, function (c) { return c.toLowerCase(); }); }).join(', ') + '.');
     Object.keys(offers).forEach(function (k) { var now = k === 'maturity' && isPerp() ? null : valueOf(k); if (now == null || (src[k] && /^Desk/.test(src[k].text))) return; offers[k].filter(function (o) { return !same(o.v, now); }).forEach(function (o) { yes(label(k) + ' ' + show(k, now) + ' is right. ' + o.by.replace(/, live$/, '') + (/^The terms/.test(o.by) ? ' show ' : ' shows ') + show(k, o.v) + '.'); }); });
-    if (src.steps && src.steps.cls === 'chk') t.steps.forEach(function (x) { yes('The coupon becomes ' + x.rate + '% from ' + E.fmt(E.parseDate(x.from)) + '.'); }); if (src.amort && src.amort.cls === 'chk') t.amort.forEach(function (x) { yes(x.pct + '% of face value is repaid on ' + E.fmt(E.parseDate(x.date)) + '.'); });
+    if (src.steps && src.steps.cls === 'chk') t.steps.forEach(function (x) { yes('The coupon becomes ' + x.rate + '% from ' + E.fmt(E.parseDate(x.from)) + '.'); }); if (src.amort && src.amort.cls === 'chk') (t.amort.length > 6 ? [] : t.amort).forEach(function (x) { yes(x.pct + '% of face value is repaid on ' + E.fmt(E.parseDate(x.date)) + '.'); });
+    if (src.amort && src.amort.cls === 'chk' && t.amort.length > 6) yes('Principal is repaid on ' + (t.amort.length + 1) + ' dates, from ' + D(E.parseDate(t.amort[0].date)) + ' to ' + D(E.parseDate(t.maturity)) + ', in the amounts listed under Part-redemptions.');
+    if (corp && !isPerp()) {
+      var ch = choices(), cho = chosen(), said = facts.optionText ? ' NSDL says: ' + facts.optionText + '.' : '';
+      if ($('toCall').checked) yes('The yield is quoted to the ' + t.option + ' date, ' + D(E.parseDate(t.callDate)) + ', when the bond repays ₹' + (+t.callPrice) + ' for every ₹100, and not to maturity.' + (!cho || cho.odd || cho.worked ? said : '')); else if (ch.length) yes('The yield is quoted to maturity, and not to the ' + ch[0].option + ' date, ' + D(E.parseDate(ch[0].date)) + '.');
+      if (undated()) yes('This bond can be repaid early, and the client knows it.' + said); if (!facts.desk && asked.failed.indexOf('redemptions') >= 0) yes('The IM shows no call or put option that changes this quotation. NSDL could not be asked just now.');
+    }
     if (corp) {
       var old = data.defaults ? V.age(data, today())[0] : null; if (old && old.days > LIMIT.askDays && old.days < Infinity) yes('The issuer has not defaulted since ' + D(old.on) + '. The ' + old.name + ' is ' + (today() - old.on) + ' days old.');
       if (facts.desk && Object.keys(MUST).some(function (k) { return asked.failed.indexOf(k) >= 0; })) yes('There is no new default, downgrade or suspension on this bond. NSDL could not be asked just now.');
@@ -181,6 +219,7 @@
       if (partly()) yes('The ' + (t.imRows.length ? 'cashflow table' : 'part-redemptions') + ' entered here show every repayment of principal in the IM. ' + partly());
       else if (+t.freq > 0 && !t.imRows.length && !t.amort.length && !asked.checked && !facts.desk) yes('The full face value is repaid at maturity, with nothing repaid before. NSDL\'s schedule does not confirm this.');
       if (+t.freq > 0 && !t.imRows.length && src.redemption && src.redemption.cls === 'chk') yes('At maturity the bond repays ₹' + (+t.redemption) + ' for every ₹100 of face value.');
+      if (facts.premiumText && (+t.freq > 0 || t.imRows.length) && !(t.imRows.length && src.im && !/^NSDL/.test(src.im.text)) && !(src.redemption && src.redemption.cls === 'chk')) yes('At maturity the bond repays ₹' + (+t.redemption) + ' for every ₹100 of face value. Under redemption premium, NSDL says: "' + facts.premiumText + '".');
       if (+t.freq === 0 && !(src.redemption && src.redemption.cls === 'good') && !t.imRows.length) yes('At maturity the bond pays ₹' + (+t.redemption) + ' for every ₹100 of face value, interest included.');
       if (+t.freq > 0 && !t.imRows.length) { var assumed = !t.anchor || (src.anchor && src.anchor.cls === 'chk'); if (assumed || E.cutShort(t) || E.inferred(t)) yes('Interest is paid ' + E.cycleText(t) + '.' + (E.cutShort(t) ? ' If it is paid on the last day of the month, tick that under other terms.' : '')); }
       if (q && !t.imRows.length && t.freq > 0 && t.allot && !t.firstIP && q.accruedFrom === E.parseDate(t.allot) && q.nextIP && q.nextIP - q.accruedFrom < 340 / t.freq) yes('The first interest is paid on ' + E.fmt(q.nextIP) + ', for ' + (q.nextIP - q.accruedFrom) + ' days. If it is paid later, enter the first interest date under other terms.');
@@ -209,7 +248,7 @@
 
   // ---------- one quotation, ready to show or send ----------
   // meta holds the only facts about the bond, besides the numbers, that a client sees.
-  function metaOf() { var id = isin(), c = !id || E.kindOf(id) === 'corp'; return { rating: !c ? '' : grade(), listing: !c ? '' : facts.listText || 'Not confirmed by NSDL', cond: facts.cond || '', variable: isVar(), perpetual: isPerp(), stepped: isStep() && !valueOf('steps'), on: today() }; }
+  function metaOf() { var id = isin(), c = !id || E.kindOf(id) === 'corp'; return { rating: !c ? '' : grade(), listing: !c ? '' : facts.listText || 'Not confirmed by NSDL', cond: facts.cond || '', early: c ? early() : '', variable: isVar(), perpetual: isPerp(), stepped: isStep() && !valueOf('steps'), on: today() }; }
 
   // ---------- main loop: everything on screen is redrawn from the form each time ----------
   var PARTS = '.price,.actions,#irBox,#cfTitle,.scroll,#notes,#linkNote';
@@ -217,10 +256,10 @@
   function run() { noteTable();
     clearTimeout(timer); q = null; S = null; rev = null; document.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); }); share(false);
     var id = isin(), known = !!id || T.some(function (k) { return valueOf(k); }), prompt = refused || busy || (id && !E.isinValid(id) ? 'This ISIN has a typing error: its check digit does not match.' : ''), ask = known && !$('value').value.trim();
-    $('empty').hidden = known || !!prompt; $('card').hidden = !known || !!prompt; $('result').hidden = !known || !!prompt || ask; $('prompt').hidden = !prompt && !ask; var miss = [['coupon', 'coupon'], ['freq', 'interest frequency'], ['face', 'face value']].concat(isPerp() ? [['callDate', 'first call date']] : [['maturity', 'maturity date']]).filter(function (x) { return !valueOf(x[0]); }).map(function (x) { return x[1]; }); $('prompt').textContent = prompt || (miss.length ? 'Still needed: ' + miss.join(', ') + ', and the ' + ($('priceMode').checked ? 'clean price' : 'yield') + '.' : $('priceMode').checked ? 'Enter the clean price to see the yield and cashflows.' : 'Enter the expected yield to see the price and cashflows.'); $('qBadge').hidden = !known || !!prompt || ask; if (!known || prompt) return;
+    $('empty').hidden = known || !!prompt; $('card').hidden = !known || !!prompt; $('result').hidden = !known || !!prompt || ask; $('prompt').hidden = !prompt && !ask; var miss = [['coupon', 'coupon'], ['freq', 'interest frequency'], ['face', 'face value']].concat(isPerp() ? [['callDate', 'first call date']] : [['maturity', 'maturity date']]).filter(function (x) { return !valueOf(x[0]); }).map(function (x) { return x[1]; }); $('prompt').textContent = prompt || (miss.length ? 'Still needed: ' + miss.join(', ') + ', and the ' + ($('priceMode').checked ? 'clean price' : 'yield') + '.' : $('priceMode').checked ? 'Enter the clean price to see the yield and cashflows.' : 'Enter the expected yield to see the price and cashflows.'); $('qBadge').hidden = !known || !!prompt || ask; if (!known || prompt) { $('early').hidden = $('last').hidden = true; return; }
     var P = function (k) { return E.parseDate(valueOf(k)); }, c = N.num(valueOf('coupon')), corp = !id || E.kindOf(id) === 'corp', m = metaOf(), more = [].concat(facts.symbol ? [['NSE symbol', facts.symbol, 'int']] : [], facts.ltp ? [['Last NSE price', '₹' + inr(facts.ltp), 'int']] : []);
-    V.drawCard(null, { issuer: valueOf('issuer'), isin: id, coupon: c, freq: valueOf('freq'), maturity: P('maturity'), callDate: P('callDate'), face: N.num(valueOf('face')), from: E.parseDate($('settle').value) || today() }, m, more); match(); if (ask) return;
-    var t, r; try { t = terms(); r = compute(t); } catch (e) {
+    V.drawCard(null, { issuer: valueOf('issuer'), isin: id, coupon: c, freq: valueOf('freq'), maturity: P('maturity'), callDate: P('callDate'), face: N.num(valueOf('face')), from: E.parseDate($('settle').value) || today() }, m, more); match(); var t = null, r; try { if (ask) t = terms(); } catch (e) { /* shown once a yield is entered */ } drawEarly(t); if (ask) { $('last').hidden = true; return; }
+    try { t = terms(); drawEarly(t); drawLast(t); r = compute(t); } catch (e) {
       if (!e.user) console.error(e); var L = facts.found ? lockOf({ isin: id, issuer: valueOf('issuer') || '-' }) : ''; $('warns').innerHTML = (L ? '<li class="err int">' + esc(L) + '</li>' : '') + '<li class="err">' + esc(e.user ? e.message : 'Something went wrong in the calculation. Check the bond terms.') + '</li>'; var el = $('t_' + e.field) || $(e.field); if (el) { el.setAttribute('aria-invalid', 'true'); var box = el.closest('details'); if (box) box.open = true; }
       hidden(PARTS + ',#confirmBox', true); $('qBadge').textContent = facts.bad ? 'Defaulted' : facts.listed === false ? 'Internal use only' : 'Not ready'; $('qBadge').className = ''; return;
     }
@@ -237,7 +276,7 @@
   // It is offered only when the client's page, which has only the daily files, would show the same thing.
   function prepareLink(now, t, sig) {
     var why = '', p, key = sig + [q.yield, q.qty, q.settle, now.m.on].join(), z = null;
-    try { p = V.clean(JSON.parse(JSON.stringify(V.pack(now, t, deal())))); z = V.linkProblem(p, data, today()); why = z ? z.why : ''; if (!why) { var x = V.fromLink(p, data), g = function (r) { return (N.ratingOf(r).grades || []).slice().sort().join(); }; if (g(x.m.rating) !== g(now.m.rating) || (now.m.rating === 'Unrated') !== (x.m.rating === 'Unrated')) why = 'today\'s rating is not in the bond files yet'; else if ((now.m.cond || '') !== (x.m.cond || '')) why = 'the condition on its coupon is not in the bond files yet'; } } catch (e) { why = 'its terms could not be packed into a link'; }
+    try { p = V.clean(JSON.parse(JSON.stringify(V.pack(now, t, deal())))); z = V.linkProblem(p, data, today()); why = z ? z.why : !facts.desk && E.kindOf(t.isin) === 'corp' && (choices().length || undated()) ? 'its call or put date is not in the bond files' : !facts.desk && asked.failed.indexOf('redemptions') >= 0 ? 'NSDL did not answer on call and put options' : ''; if (!why) { var x = V.fromLink(p, data), g = function (r) { return (N.ratingOf(r).grades || []).slice().sort().join(); }; if (g(x.m.rating) !== g(now.m.rating) || (now.m.rating === 'Unrated') !== (x.m.rating === 'Unrated')) why = 'today\'s rating is not in the bond files yet'; else if ((now.m.cond || '') !== (x.m.cond || '')) why = 'the condition on its coupon is not in the bond files yet'; } } catch (e) { why = 'its terms could not be packed into a link'; }
     $('link').disabled = !!why; $('linkNote').textContent = why ? 'No client link for this quotation: ' + why + '. Send the PDF or Excel instead.' : ''; if (why) return;
     if (lastEnc.key === key) { now.link = lastEnc.link; return; } V.encode(p).then(function (e) { now.link = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + 'quote.html#q=' + e; lastEnc = { key: key, link: now.link }; });
   }
@@ -345,6 +384,8 @@
   V.buttons(exporting);
   document.body.classList.add('noshare'); $('isin').addEventListener('input', function () { isinChanged(); }); $('again').addEventListener('click', lookAgain);
   $('ratesPick').addEventListener('click', function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; $('t_coupon').value = b.dataset.rate; src.coupon = { text: 'Chosen by you for this client', cls: 'chk', picked: 1 }; confirmed = ''; tags(); run(); });
+  $('earlyPick').addEventListener('click', function (e) { var b = e.target.closest('[data-opt]'); if (b) chooseEnd(b.dataset.opt); });
+  $('lastPick').addEventListener('click', function (e) { var b = e.target.closest('[data-basis]'); if (!b) return; $('basis').value = b.dataset.basis; confirmed = ''; run(); });
   $('ticket').addEventListener('submit', function (e) {
     e.preventDefault(); if (sug.length && (at >= 0 || sug.length === 1)) return pick(sug[Math.max(at, 0)].isin); var t = $('isin').value.replace(/\s/g, ''); if (t && !isin()) { msg(/^IN[EF0-9][A-Z0-9]*\d/i.test(t) ? 'An ISIN has 12 characters. This one has ' + t.length + '.' : 'Choose a bond from the list, or enter its ISIN.'); return; } ready.then(function () { return needsLook() ? lookAgain() : isinChanged(); }).then(function () { if (!busy) run(); });
   });

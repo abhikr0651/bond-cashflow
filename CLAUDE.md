@@ -38,7 +38,12 @@ NSDL also publishes a cashflow schedule, typed in by issuers. It is used only if
 ## How it calculates
 - Interest runs to the due date, also at maturity and on a call date. Only the payment date moves. Some IMs stop interest on the payment date; there is a choice for that, off by default.
 - Price and yield use due dates (SEBI rule for RFQ trades). The XIRR on payment dates is shown as a figure of its own.
+- Yield is compounded once a year. **Last year:** when a bond that pays yearly has one payment left, due within 365 days, the yield is simple interest. The RM can switch to compounding; both prices are shown. Bonds that pay more often, and zero-coupon bonds, always compound.
+- **Call and put options:** the dates come from NSDL's `redemptions` answer. The page shows the price to each option date and to maturity, starts at the first option date when the option is at ₹100 (else at maturity), and the RM has to confirm which date the yield is for. An option without a readable date is shown in NSDL's words. Perpetual bonds are priced to their first call.
+- **Bonds repaid in parts:** NSDL's repayment dates are used when they add up to the face value, or, when NSDL has already reduced the face value, when the ones still to come do. The RM confirms them against the IM. Otherwise no price is shown. The clean price is per ₹100 of the principal still outstanding; the price per ₹100 of original face value is shown as well, because some of these bonds trade that way.
+- A redemption premium that NSDL mentions in words is never guessed; the RM is asked.
 - Stamp duty is rounded to the nearest rupee.
+- **Where these rules come from:** NSE's public trade files of 18 to 23 December 2026, compared with NSDL's terms. For last trades of ₹5 crore and more, 96% of prices agree within 0.05 (80% before these rules). In the last year simple interest was the better fit in 60 of 75 such deals; under ₹5 lakh compounding was, in 39 of 41. `test/deals.test.js` keeps 58 of the deals.
 - In the Excel file the number of bonds and the yield can be changed and everything follows. All other cells are locked, without a password.
 
 ## Rules
