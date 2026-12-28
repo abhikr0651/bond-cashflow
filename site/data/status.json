@@ -1,33 +1,35 @@
 {
- "at": "2026-12-28T12:27:13.171Z",
+ "at": "2026-12-28T14:29:17.572Z",
  "sources": {
   "NSDL bond list": {
-   "ok": true,
+   "ok": false,
    "good": "2026-12-28T12:27:13.171Z",
    "asOf": "2026-12-28",
-   "count": 30261
+   "count": 30261,
+   "error": "ECONNRESET",
+   "since": "2026-12-28T14:29:17.572Z"
   },
   "NSE prices and ratings": {
    "ok": true,
-   "good": "2026-12-28T12:27:13.171Z",
+   "good": "2026-12-28T14:29:17.572Z",
    "asOf": "2026-12-28",
    "count": 1562
   },
   "NSE bond file": {
    "ok": true,
-   "good": "2026-12-28T12:27:13.171Z",
+   "good": "2026-12-28T14:29:17.572Z",
    "asOf": "2026-12-28",
    "count": 6274
   },
   "NSE holidays": {
    "ok": true,
-   "good": "2026-12-28T12:27:13.171Z",
+   "good": "2026-12-28T14:29:17.572Z",
    "asOf": "2026-12-28",
    "count": 24
   },
   "NSDL default list": {
    "ok": true,
-   "good": "2026-12-28T12:27:13.171Z",
+   "good": "2026-12-28T14:29:17.572Z",
    "asOf": "2026-12-24",
    "count": 394
   }

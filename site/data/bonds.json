@@ -6180,7 +6180,7 @@
 "INE860H07IW8":{"issuer":"Aditya Birla Capital Limited","symbol":"816ABCL29","series":"NH","coupon":8.16,"face":100000,"maturity":"2029-02-14","rating":"ICRA AAA/Stable, Fitch AAA/Stable"},
 "INE860H07IX6":{"issuer":"Aditya Birla Capital Limited","symbol":"ABCRESET27","series":"NM","face":100000,"maturity":"2027-02-26","rating":"ICRA AAA/Stable, Fitch AAA/Stable"},
 "INE860H07IY4":{"issuer":"Aditya Birla Capital Limited","symbol":"833ABCL27","series":"NL","coupon":8.33,"face":100000,"maturity":"2027-05-19","rating":"Fitch AAA/Stable, ICRA AAA/Stable"},
-"INE860H07IZ1":{"issuer":"Aditya Birla Capital Limited","symbol":"8034ABCL34","series":"NE","coupon":8.0343,"face":100000,"maturity":"2034-08-08","rating":"ICRA AAA/Stable, Fitch AAA/Stable"},
+"INE860H07IZ1":{"issuer":"Aditya Birla Capital Limited","symbol":"8034ABCL34","series":"NE","coupon":8.0343,"face":100000,"maturity":"2034-08-08","rating":"ICRA AAA/Stable, India Ratings AAA/Stable"},
 "INE860H07JA2":{"issuer":"Aditya Birla Capital Limited","symbol":"81ABCL29","series":"NI","coupon":8.1,"face":100000,"maturity":"2029-09-07","rating":"CRISIL AAA/Stable, ICRA AAA/Stable"},
 "INE860H07JB0":{"issuer":"Aditya Birla Capital Limited","symbol":"791ABCL34","series":"N7","coupon":7.91,"face":100000,"maturity":"2034-10-09","rating":"CRISIL AAA/Stable, ICRA AAA/Stable"},
 "INE860H07JC8":{"issuer":"Aditya Birla Capital Limited","symbol":"79413ABC28","series":"N8","coupon":7.9413,"face":100000,"maturity":"2028-08-07","rating":"CRISIL AAA/Stable, ICRA AAA/Stable"},
