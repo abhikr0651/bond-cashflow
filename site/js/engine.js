@@ -418,6 +418,7 @@
     if (settle >= end) fail(toCall ? 'Settlement is on or after the ' + t.option + ' date.' : 'This bond has matured by the settlement date.', 'settle');
     if (t.allot != null && settle < t.allot) fail('Settlement is before the allotment date.', 'settle');
     if (!cal.isWorking(settle)) warn.push('Settlement date ' + fmt(settle) + ' is not a working day.');
+    var plain = t.kind === 'corp' && t.imRows.length ? tableRounding(terms, t.imRows, holidays) : null; if (plain) t.imRows.forEach(function (x) { if (x.interest && plain.exact[x.date] != null) x.interest = plain.exact[x.date]; });
     if (t.imRows.length && toCall) t.imRows = tableTo(t, end, endPrice);
 
     var flows = buildFlows(t, settle, end, endPrice, cal, adjust);
@@ -503,7 +504,7 @@
       accruedDays: cur && cur.start != null ? (t.conv === 'T30' ? (ex ? -d30e(settle, cur.end) : d30e(cur.start, settle)) : ex ? settle - cur.end : settle - cur.start) : 0, streetW: street ? w : null, adjusted: adjust, holidaysTo: cal.lastYear, accruedFrom: cur ? cur.start : null,
       consideration: consideration, stamp: stamp, stampPct: stampPct, rounding: deal.rounding || 'paise', payable: r(consideration + stamp, 2), inflow: inflow, gain: r(inflow - consideration, 2),
       macaulay: mac, modified: modified, exInterest: ex, recordDate: recordDate, nextDue: nextDue(flows, t, settle), nextIP: (rows.filter(function (f) { return f.interest > 0; })[0] || {}).end || null,
-      lastDate: end, toCall: toCall, warnings: warn, source: t.imRows.length ? 'im' : 'terms'
+      lastDate: end, toCall: toCall, warnings: warn, source: t.imRows.length ? 'im' : 'terms', rounded: plain && plain.unit > 0.01 ? plain.unit : 0 // the published table was rounded to this many rupees, and the exact interest is used
     };
   }
 
@@ -523,6 +524,15 @@
   }
 
   // Which convention reproduces the IM's own interest amounts? Returns all, best first.
+  // Is a cashflow table only a rounding of the bond's own interest? NSDL shows Rs 87 for 8.65% on Rs 1,000, where dealers use Rs 86.50. Real NSE deals agree with
+  // the exact amounts (27 to 4). A table that differs by more than its rounding has its own rule, and is used as it is (there the deals agree with the table).
+  // Returns { unit, exact: { date: interest } } or null. unit: 1 or 0.1 rupee when that is visible, else 0.01.
+  function tableRounding(terms, rows, holidays) {
+    var I = rows.map(function (x) { return +x.interest || 0; }).filter(Boolean), whole = function (k) { return I.every(function (v) { return Math.abs(v * k - Math.round(v * k)) < 1e-6; }); };
+    if (!I.length || rows.filter(function (x) { return +x.principal > 0; }).length !== 1) return null; // repaid in parts: the table is used as it is
+    var unit = whole(1) ? 1 : whole(10) ? 0.1 : 0.01, fit = matchConvention(terms, rows, holidays).filter(function (m) { return m.worst <= (unit === 0.01 ? 0.02 : unit / 2 + 0.001); }); if (!fit.length) return null;
+    var best = unit > 0.01 ? fit.filter(function (m) { return m.conv === 'SEBI'; })[0] || fit[0] : fit[0]; return { unit: best.worst <= 0.006 ? 0.01 : unit, conv: best.conv, exact: best.exact };
+  }
   function matchConvention(terms, imRows, holidays) {
     var out = [], cal = makeCalendar(holidays);
     Object.keys(CONVENTIONS).forEach(function (c) {
@@ -530,16 +540,17 @@
         var t = normTerms(Object.assign({}, terms, { conv: c, imRows: [] })), rows = imRows.map(function (x) { return { date: parseDate(x.date), interest: +x.interest || 0 }; });
         if (t.allot == null) return;
         var fl = buildFlows(t, t.allot, t.maturity, t.redemption, makeCalendar([]), false).filter(function (f) { return f.interest > 0; });
-        var worst = 0, at = null, n = 0, lastD = rows[rows.length - 1].date, stop = buildFlows(Object.assign({}, t, { stopOnPay: true }), t.allot, t.maturity, t.redemption, cal, true).filter(function (f) { return f.final && f.interest > 0; })[0];
+        var worst = 0, at = null, n = 0, exact = {}, lastD = rows[rows.length - 1].date, stop = buildFlows(Object.assign({}, t, { stopOnPay: true }), t.allot, t.maturity, t.redemption, cal, true).filter(function (f) { return f.final && f.interest > 0; })[0];
         if (lastD < t.maturity && t.maturity - lastD <= 10) fl = buildFlows(Object.assign({}, t, { maturity: lastD }), t.allot, lastD, t.redemption, makeCalendar([]), false).filter(function (f) { return f.interest > 0; }); // table ends on an early payment date
         rows.forEach(function (x) {
           if (!x.interest) return;
           var f = fl.filter(function (g) { return g.end === x.date; })[0];
           if (!f) { worst = Infinity; return; }
-          var d = Math.abs(f.interest - x.interest); if (stop && x.date === stop.end) d = Math.min(d, Math.abs(stop.interest - x.interest)); // the last interest may stop on the earlier working day
+          var d = Math.abs(f.interest - x.interest), e = f.interest; if (stop && x.date === stop.end && Math.abs(stop.interest - x.interest) < d) { e = stop.interest; d = Math.abs(e - x.interest); } // the last interest may stop on the earlier working day
+          exact[x.date] = e;
           n++; if (d > worst) { worst = d; at = x.date; }
         });
-        if (n) out.push({ conv: c, worst: worst === Infinity ? worst : r(worst, 4), at: at, rows: n });
+        if (n) out.push({ conv: c, worst: worst === Infinity ? worst : r(worst, 4), at: at, rows: n, exact: exact });
       } catch (e) { /* convention not applicable */ }
     });
     return out.sort(function (a, b) { return a.worst - b.worst; });
@@ -564,7 +575,7 @@
   function inferred(terms) { var t = normTerms(Object.assign({}, terms, { imRows: [], redemption: terms.redemption || 100 })); return !!t.freq && t.anchor != null && cycle(t) !== t.anchor; } // the interest dates rest on allotment or maturity, not only on the date given
 
   return {
-    cycle: cycle, inferred: inferred, endsEarly: endsEarly, quote: quote, cycleText: cycleText, cutShort: cutShort, checkTerms: normTerms, matchConvention: matchConvention, makeCalendar: makeCalendar, parseDate: parseDate, fmt: fmt, iso: iso, ser: ser, parts: parts,
+    cycle: cycle, inferred: inferred, endsEarly: endsEarly, quote: quote, cycleText: cycleText, cutShort: cutShort, checkTerms: normTerms, matchConvention: matchConvention, tableRounding: tableRounding, makeCalendar: makeCalendar, parseDate: parseDate, fmt: fmt, iso: iso, ser: ser, parts: parts,
     addMonths: addMonths, isMonthEnd: isMonthEnd, weekday: function (s) { return WD[weekday(s)]; }, xirr: xirr, toAnnual: toAnnual, toNominal: toNominal, round: r,
     isinValid: isinValid, kindOf: kindOf, CONVENTIONS: CONVENTIONS,
     number: number, misfit: misfit, SLACK: SLACK, spans: spans, weigh: weigh, beforeWeekend: beforeWeekend, afterWeekend: afterWeekend, _flows: function (terms, settle, holidays, adjust) { var c = makeCalendar(holidays), t = normTerms(terms, c); return buildFlows(t, parseDate(settle), t.maturity, t.redemption, c, adjust !== false); }

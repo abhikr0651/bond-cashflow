@@ -81,3 +81,13 @@ test('government bond: half-yearly 30/360 street price', () => {
   const y = 0.065, w = 20 / 180, c = 3.63; let pv = 0; for (let k = 0; k < 6; k++) pv += (c + (k === 5 ? 100 : 0)) / Math.pow(1 + y / 2, k + w); const q = E.quote({ kind: 'gsec', isin: 'IN0020180454', face: 100, coupon: 7.26, freq: 2, conv: 'T30', recordDays: 0, redemption: 100, anchor: '2029-01-14', maturity: '2029-01-14' }, deal({ settle: '2026-06-24', value: 6.5, basis: 'periodic', qty: 100 }), HOL);
   near(q.clean, pv - 7.26 * 160 / 360, 0.00006, 'clean');
 });
+
+test('a table that only rounds the interest: the exact interest is used, and a table with its own rule is left alone', () => {
+  const rows = (a, b) => ['2025-08-20', '2026-08-20', '2027-08-20'].map((date, i) => ({ date, interest: i === 2 ? b : a, principal: i === 2 ? 1000 : 0 })), t = x => corp(Object.assign({ face: 1000, coupon: 8.65, freq: 1, allot: '2024-08-20', maturity: '2027-08-20', anchor: '2025-08-20' }, x)), at = (x, o) => E.quote(t(x), deal(Object.assign({ settle: '2026-12-28', qty: 1000, value: 8.5 }, o)), HOL);
+  const left = I.d('2027-08-20') - I.d('2026-12-28'), gone = I.d('2026-12-28') - I.d('2026-08-20'), hand = (100 + 8.65) / (1 + 0.085 * left / 365) - 8.65 * gone / 365; // as on a dealer's sheet
+  const q = at({ imRows: rows(87, 87) }); near(q.clean, hand, 0.00006, 'price'); assert.strictEqual(q.rounded, 1); assert.strictEqual(q.source, 'im'); assert.strictEqual(q.rows[0].interest, 86500); assert.strictEqual(at({}).clean, q.clean, 'the same price with and without the table'); assert.strictEqual(at({}).payable, q.payable);
+  assert.strictEqual(at({ imRows: rows(86.5, 86.5) }).rounded, 0); assert.strictEqual(at({ imRows: rows(86.5, 86.5) }).clean, q.clean);
+  const own = at({ imRows: rows(86.5, 86.45) }); assert.strictEqual(own.rounded, 0); assert.strictEqual(own.rows[0].interest, 86450, 'a difference that is not rounding stays');
+  const parts = ['2025-08-20', '2026-08-20', '2027-08-20'].map((date, i) => ({ date, interest: [87, 87, 43][i], principal: [0, 500, 500][i] })); assert.strictEqual(E.tableRounding(t(), parts, HOL), null, 'a bond repaid in parts keeps its table');
+  const back = at({ imRows: rows(87, 87) }, { mode: 'price', value: q.clean }); near(back.yield, 0.085, 1e-6, 'yield from price');
+});

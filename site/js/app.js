@@ -227,7 +227,7 @@
       if (q && q.nextDue && !q.nextDue.given && q.nextDue.record != null && !src.recordDays && q.nextDue.due - q.settle <= 20) yes('The record date for the payment due on ' + D(q.nextDue.due) + ' is ' + D(q.nextDue.record) + '. NSDL does not show it, so ' + t.recordDays + ' days before was assumed.');
     }
     if (facts.cond && !(facts.rates && facts.rates.length > 1 && valueOf('coupon') === '')) yes('The coupon of ' + (+t.coupon) + '% applies to this client. NSDL says: "' + facts.cond + '".');
-    if (t.imRows.length && !(src.im && src.im.cls === 'good')) { var b = E.matchConvention(t, t.imRows, (data.holidays || {}).dates)[0]; if (b && b.worst > 0.02) { g.odd = true; yes(b.worst === Infinity ? 'The dates in ' + whose + ' cashflow table are right. They differ from the calculated interest dates.' : 'The interest on ' + E.fmt(b.at) + ' in ' + whose + ' cashflow table is right. It differs from every day count, by ₹' + inr(b.worst) + ' a bond at best.'); } }
+    if (t.imRows.length && !(q && q.rounded) && !(src.im && src.im.cls === 'good')) { var b = E.matchConvention(t, t.imRows, (data.holidays || {}).dates)[0]; if (b && b.worst > 0.02) { g.odd = true; yes(b.worst === Infinity ? 'The dates in ' + whose + ' cashflow table are right. They differ from the calculated interest dates.' : 'The interest on ' + E.fmt(b.at) + ' in ' + whose + ' cashflow table is right. It differs from every day count, by ₹' + inr(b.worst) + ' a bond at best.'); } }
     if (orig.im && orig.im.v && !valueOf('im')) yes('The amounts are calculated. The cashflow table saved with this bond is not used, because its terms were changed.');
     if (isVar()) yes('The client knows the coupon is floating and will change.'); if (isStep() && !t.steps.length) yes((facts.stepText ? 'NSDL says: "' + facts.stepText.replace(/\.$/, '') + '". ' : 'NSDL shows a step-up or step-down. ') + 'This has not changed the coupon. If it has, add it under Coupon changes.'); if (isPerp()) yes('The client knows this is a perpetual bond, and that the issuer may not redeem it on the call date.');
     if (t.imRows.length && !(src.im && src.im.cls === 'good')) tbAsks.concat(t.asks || []).forEach(yes);
@@ -269,7 +269,7 @@
     var gap = leapGap(t); if (gap > 0.01) w.push(['IMs treat leap-year interest differently. For this quantity one payment can differ by up to ₹' + inr(gap) + '. Load the cashflow table from the IM, or choose its day count, for the exact figure.']);
     $('warns').innerHTML = (g.lock ? '<li class="err int">' + esc(g.lock) + '</li>' : '') + w.map(function (x) { return '<li class="' + (x[1] ? '' : 'int') + '">' + esc(x[0]) + '</li>'; }).join('');
     $('confirmBox').hidden = !!g.lock || !g.ask.length; $('confirmList').innerHTML = g.ask.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); $('confirm').onchange = function () { confirmed = $('confirm').checked ? sig : ''; run(); };
-    $('qBadge').textContent = g.lock ? (facts.bad ? 'Defaulted' : facts.listed === false ? 'Internal use only' : 'Not ready to share') : !ok ? 'Check before sharing' : q.source === 'im' ? (g.odd ? 'Published cashflows, as confirmed' : 'Exact published cashflows') : g.ask.length ? 'Checked by RM' : 'Ready to share'; $('qBadge').className = ok ? 'ok' : '';
+    $('qBadge').textContent = g.lock ? (facts.bad ? 'Defaulted' : facts.listed === false ? 'Internal use only' : 'Not ready to share') : !ok ? 'Check before sharing' : q.source === 'im' && !q.rounded ? (g.odd ? 'Published cashflows, as confirmed' : 'Exact published cashflows') : g.ask.length ? 'Checked by RM' : 'Ready to share'; $('qBadge').className = ok ? 'ok' : '';
     if (ok) { S = { q: q, m: m, link: '' }; share(true); prepareLink(S, t, sig); } ir(t);
   }
   // The link is made as soon as the quotation is ready: some phones refuse a copy that comes after a wait.
@@ -288,7 +288,8 @@
   function match() {
     var out = $('matchOut'); out.textContent = ''; if (!$('t_im').value.trim()) return null; var t; try { t = terms(); } catch (e) { return null; }
     var m = E.matchConvention(t, t.imRows, (data.holidays || {}).dates), n = t.imRows.length + ' payments read' + (t.scale > 1 ? ', converted from ' + inr(t.scale, 0) + ' bonds to one bond' : '') + '. '; if (!m.length) { out.textContent = n; return null; }
-    out.textContent = n + (m[0].worst <= 0.02 ? 'Matches the calculator to the paisa on: ' + E.CONVENTIONS[m[0].conv] + '.' : m[0].worst === Infinity ? 'Its dates differ from the interest dates above, so the table is used as it is.' : 'No day count reproduces it exactly (closest differs by ₹' + inr(m[0].worst) + ' a bond), so the table is used as it is.'); return m[0];
+    var plain = E.tableRounding(t, t.imRows, (data.holidays || {}).dates);
+    out.textContent = n + (plain && plain.unit > 0.01 ? 'It rounds interest to ' + (plain.unit === 1 ? 'whole rupees' : '10 paise') + ', so the exact interest is used.' : m[0].worst <= 0.02 ? 'Matches the calculator to the paisa on: ' + E.CONVENTIONS[m[0].conv] + '.' : m[0].worst === Infinity ? 'Its dates differ from the interest dates above, so the table is used as it is.' : 'No day count reproduces it exactly (closest differs by ₹' + inr(m[0].worst) + ' a bond), so the table is used as it is.'); return m[0];
   }
 
   // ---------- internal revenue: never passed to any client output ----------
