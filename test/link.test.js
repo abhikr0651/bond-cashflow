@@ -3,7 +3,7 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), open = require('./page.js'), V = require('../site/js/view.js'), E = require('../site/js/engine.js'), N = require('../site/js/readers.js'), DATA = require('./fixtures/page.json');
 const copy = x => JSON.parse(JSON.stringify(x)), SITE = path.join(__dirname, '../site'), has = (t, re, m) => assert.match(t, re, m), visit = (q, o) => open(Object.assign({ page: 'quote.html', hash: '#q=' + q }, o));
 const shown = p => !p.$('result').hidden, files = () => { const d = copy(DATA); d.nsdlMap = N.unpack(d.nsdl); d.bad = {}; d.defaults.isins.forEach(x => { d.bad[x] = 1; }); return d; }, NOW = E.ser(2026, 12, 23);
-let made; const link = () => made || (made = (async () => { const p = await open(); await p.look('INE202B07KA8', { value: '9' }); await p.press('link'); const u = p.copied[0].text; return { u, q: u.split('#q=')[1], rm: p.now() }; })());
+let made; const link = () => made || (made = (async () => { const p = await open(); await p.look('INE202B07KA8', { value: '9', settle: '2026-12-24' }); await p.press('link'); const u = p.copied[0].text; return { u, q: u.split('#q=')[1], rm: p.now() }; })());
 const payload = async () => V.decode((await link()).q), refused = async (p, why, o) => { const w = await visit(await V.encode(p), o); assert.strictEqual(shown(w), false, why); assert.ok(w.$('prompt').textContent.length > 20, why); assert.ok(w.$('xls').disabled, why); assert.strictEqual(w.$('qName').textContent, '', why); return w.$('prompt').textContent; };
 
 test('a link opens quote.html with the same numbers, name, rating and listing', async () => {

@@ -6,7 +6,7 @@ const INSTAL = /repaid in parts, so no price is shown/, IR = /\bIR\b|revenue|buy
 const allOff = async p => { for (const b of ['copy', 'wa', 'pdf', 'link']) { p.$(b).disabled = false; await p.press(b); } assert.deepStrictEqual([p.copied.length, p.w.printed || 0], [0, 0], 'a forced button still sends nothing'); };
 
 test('a plain listed bond: price from due dates, XIRR on payment dates under its own name, ready to share', async () => {
-  const p = await open(), r = await p.look('INE202B07KA8', { value: '9' }); assert.deepStrictEqual(r.errors, []); assert.strictEqual(r.price, '99.0109'); has(r.deal, /Total payable \| ₹10,08,294\.66/); has(r.deal, /Stamp duty \| ₹1\.00/); has(r.deal, /XIRR on payment dates \| 8\.9993%/); has(r.notes, /due dates \(SEBI rule for RFQ trades\)/); assert.ok(r.on && r.link); assert.strictEqual(r.ask, '');
+  const p = await open(), r = await p.look('INE202B07KA8', { value: '9', settle: '2026-12-24' }); assert.deepStrictEqual(r.errors, []); assert.strictEqual(r.price, '99.0109'); has(r.deal, /Total payable \| ₹10,08,294\.66/); has(r.deal, /Stamp duty \| ₹1\.00/); has(r.deal, /XIRR on payment dates \| 8\.9993%/); has(r.notes, /due dates \(SEBI rule for RFQ trades\)/); assert.ok(r.on && r.link); assert.strictEqual(r.ask, '');
 });
 test('unlisted bonds stay locked, are never called listed, and forced buttons send nothing', async () => {
   const p = await open(); for (const id of ['INE0LS007185', 'INE1RWF07061']) { const r = await p.look(id, { value: '12' }); has(r.lock, /Unlisted bond/, id); off(r); has(r.details, /Listing \| Unlisted/); await p.confirm(); off(p.now()); } await allOff(p);
@@ -106,4 +106,8 @@ test('options that cannot be used as they are: below par, without a date, or not
 test('the last year of a bond that pays yearly: simple interest first, compounding one press away', async () => {
   const p = await open(); let r = await p.look('INE244L07184', { value: '9', settle: '2027-10-20' }); assert.strictEqual(p.$('last').hidden, false); const s = +r.price; has(p.$('lastPick').innerHTML, /aria-pressed="true">Simple interest<small>price [\d.]+<.*aria-pressed="false">Compounded<small>price/); has(r.notes, /the yield is simple interest, as the market quotes it/); has(r.deal, /Annualised yield/);
   r = await press(p, 'lastPick', 'basis', 'compound'); assert.ok(+r.price > s && +r.price - s < 0.5, r.price + ' ' + s); not(r.notes, /simple interest/); has(p.$('lastPick').innerHTML, /aria-pressed="true">Compounded/); r = await p.set('settle', '2026-12-24'); assert.strictEqual(p.$('last').hidden, true);
+});
+test('the settlement date starts at today, and on a weekend or holiday at the next working day', async () => {
+  for (const [now, want] of [['2026-12-23', '2026-12-23'], ['2026-12-25', '2026-12-28'], ['2026-12-26', '2026-12-28'], ['2026-12-28', '2026-12-28']]) { const p = await open({ now: now + 'T12:00:00+05:30' }); assert.strictEqual(p.$('settle').value, want, now); }
+  const p = await open(), r = await p.look('INE202B07KA8', { value: '9' }); has(r.deal, /Settlement \| 23-Dec-2026/); not(r.ask, /in the past|weekend|holiday/);
 });

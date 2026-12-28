@@ -36,7 +36,7 @@
     var fresh = list.filter(function (x) { return x.isNew; }).length; if (fresh) out.push(inr(fresh, 0) + ' new in the last 30 days');
     var failing = Object.keys(data.status.sources || {}).filter(function (k) { return data.status.sources[k].ok === false; }); if (failing.length) out.push('Not refreshed last time: ' + failing.join(', '));
     $('fresh').textContent = out.join('. ') + '.'; $('browse').textContent = 'Browse all bonds (' + inr(list.length, 0) + ')';
-    if (!$('settle').value) $('settle').value = E.iso(E.makeCalendar(h.dates).addWorking(today(), 1));
+    if (!$('settle').value) $('settle').value = E.iso(E.makeCalendar(h.dates).next(today())); // today, as on the desk's own sheets; on a weekend or holiday, the next working day
   });
 
   // Interest dates seen in NSE filings. A frequency is offered only when at least two gaps agree.
