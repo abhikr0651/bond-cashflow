@@ -1,4 +1,4 @@
-{"source":"NSE debt master and NSE bond market watch","asOf":"2026-12-29","reader":2,"bonds":{
+{"source":"NSE debt master and NSE bond market watch","asOf":"2026-12-30","reader":2,"bonds":{
 "IN0020180454":{"issuer":"GOVERNMENT OF INDIA","symbol":"726GS2029","series":"GS","coupon":7.26,"face":100,"maturity":"2029-01-14"},
 "IN0020190024":{"issuer":"GOVERNMENT OF INDIA","symbol":"762GS2039","series":"GS","coupon":7.62,"face":100,"maturity":"2039-09-15"},
 "IN0020190032":{"issuer":"GOVERNMENT OF INDIA","symbol":"772GS2049","series":"GS","coupon":7.72,"face":100,"maturity":"2049-06-15"},
@@ -5077,6 +5077,7 @@
 "INE134E08ON0":{"issuer":"Power Finance Corporation Limited","symbol":"805PFCL36","series":"N0","coupon":8.05,"face":100000,"maturity":"2036-12-21","rating":"CRISIL AAA/Stable, CARE AAA/Stable, ICRA AAA/Stable","first":"2026-12-23"},
 "INE134E08OO8":{"issuer":"Power Finance Corporation Limited","symbol":"805PFCL41","series":"N0","coupon":8.05,"face":100000,"maturity":"2041-12-21","rating":"CARE AAA/Stable, ICRA AAA/Stable, CRISIL AAA/Stable","first":"2026-12-23"},
 "INE134E08OP5":{"issuer":"Power Finance Corporation Limited","symbol":"805PFCL46","series":"N0","coupon":8.05,"face":100000,"maturity":"2046-12-21","rating":"CARE AAA/Stable, ICRA AAA/Stable, CRISIL AAA/Stable","first":"2026-12-23"},
+"INE134E08OQ3":{"issuer":"Power Finance Corporation Limited","symbol":"813PFCL46","series":"N0","coupon":8.13,"face":100000,"maturity":"2046-12-28","rating":"ICRA AAA/Stable, CARE AAA/Stable, CRISIL AAA/Stable","first":"2026-12-30"},
 "INE13HX07099":{"issuer":"Kaleidofin Capital Private Limited","symbol":"1295KCPL28","series":"N0","coupon":12.95,"face":10000,"maturity":"2028-10-05","rating":"CARE BBB-/Stable"},
 "INE140A07765":{"issuer":"Piramal Finance Limited","symbol":"920PFL28","series":"N2","coupon":9.2,"face":1000,"maturity":"2028-11-03","rating":"ICRA AA/Stable, CARE AA/Stable","ltp":1032},
 "INE140A07773":{"issuer":"Piramal Finance Limited","symbol":"935PFL33","series":"N3","coupon":9.35,"face":1000,"maturity":"2033-11-03","rating":"ICRA AA/Stable, CARE AA/Stable","ltp":1062},
@@ -5856,6 +5857,7 @@
 "INE562A08099":{"issuer":"Indian Bank","symbol":"724INBK34","series":"N0","coupon":7.24,"face":100000,"maturity":"2034-09-13","rating":"CARE AAA/Stable, CRISIL AAA/Stable"},
 "INE562A08107":{"issuer":"Indian Bank","symbol":"712INBK34","series":"N0","coupon":7.12,"face":100000,"maturity":"2034-10-25","rating":"CARE AAA/Stable, CRISIL AAA/Stable"},
 "INE562A08115":{"issuer":"Indian Bank","symbol":"715INBK36","series":"N0","coupon":7.15,"face":100000,"maturity":"2036-03-24","rating":"CARE AAA/Stable, CRISIL AAA/Stable"},
+"INE562A08123":{"issuer":"Indian Bank","symbol":"798INBK36","series":"N0","coupon":7.98,"face":100000,"maturity":"2036-12-24","rating":"CARE AAA/Stable, CRISIL AAA/Stable","first":"2026-12-30"},
 "INE563J08023":{"issuer":"Astec LifeSciences Limited","symbol":"890ALSL27","series":"N0","coupon":8.9,"face":100000,"maturity":"2027-03-25","rating":"ICRA AA-/Negative"},
 "INE572E07142":{"issuer":"PNB Housing Finance Limited","symbol":"813PNBH33","series":"N0","coupon":8.13,"face":100000,"maturity":"2033-12-22","rating":"CARE AA/Positive, CRISIL AA/Positive"},
 "INE572E07159":{"issuer":"PNB Housing Finance Limited","symbol":"833PHFL29","series":"N0","coupon":8.33,"face":100000,"maturity":"2029-07-04","rating":"CRISIL AA+/Stable, CARE AA+/Stable"},
